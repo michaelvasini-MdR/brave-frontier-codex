@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#120d08">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Brave Frontier Codex</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un codice da avventuriero, caldo e leggibile
+   IDEA: il pannello dorato del menu unità di Brave Frontier
+   PICTURE: la griglia delle tue icone, con il voto di tier inciso
+   COLOUR/TYPE: bruno notte, oro, braci; Cinzel per i titoli, Nunito Sans per il testo
+   LAYOUT: tre schede (Scansiona, Box, Team), una colonna su telefono */
+:root{--bg:#120d08;--panel:#1f1710;--panel2:#2a1f15;--line:#5a4426;--gold:#e9b949;--gold2:#ffdf8a;--ink:#f3e9d8;--dim:#b7a68c;--ok:#7fd27f;--warn:#ffb347;--bad:#ff6b5c;
+--tS:#ff8a5c;--tA:#ffd36b;--tB:#8fd37f;--tC:#7fb8ff;--tD:#c79bff;--tT:#9a9a9a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#3a2810,transparent 70%),var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+header{padding:18px max(4vw,14px) 10px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+h1{font:900 clamp(24px,5vw,36px)/1.05 Cinzel,serif;margin:0;color:var(--gold2);text-shadow:0 2px 0 #6b4710,0 0 18px rgba(233,185,73,.35)}
+.sub{color:var(--dim);font-size:13px}
+nav{display:flex;gap:6px;padding:0 max(4vw,14px);border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(18,13,8,.94);backdrop-filter:blur(6px);z-index:5}
+nav button{flex:1;max-width:200px;padding:12px 10px;background:none;border:0;border-bottom:3px solid transparent;color:var(--dim);font:800 15px "Nunito Sans";cursor:pointer;min-height:44px}
+nav button.on{color:var(--gold2);border-color:var(--gold)}
+main{padding:16px max(4vw,14px) 60px;max-width:1100px;margin:0 auto}
+.card{background:linear-gradient(var(--panel2),var(--panel));border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+h2{font:700 20px Cinzel,serif;color:var(--gold);margin:0 0 8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid #8a6420;background:linear-gradient(#f0c35a,#b9831e);color:#2a1a05;font:800 15px "Nunito Sans";cursor:pointer}
+.btn.alt{background:linear-gradient(#3b2c1c,#2a1f15);color:var(--gold2)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,nav button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:26px 14px;text-align:center;color:var(--dim);cursor:pointer}
+.drop.hot{border-color:var(--gold);color:var(--gold2)}
+.bar{height:8px;background:#000;border-radius:6px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#b9831e,#ffdf8a);transition:width .2s}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.u{position:relative;text-align:center;font-size:12px;line-height:1.2;cursor:pointer;background:#00000030;border-radius:10px;padding:6px 4px;border:1px solid transparent}
+.u img{width:64px;height:64px;display:block;margin:0 auto 4px}
+.u.dubbio{border-color:var(--warn)}.u.sel{border-color:var(--gold2);background:#e9b94922}
+.u .nm{display:block;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.u .cnt{position:absolute;top:4px;left:6px;background:#000c;border-radius:8px;padding:0 5px;font-weight:800}
+.tier{display:inline-grid;place-items:center;min-width:26px;height:22px;padding:0 5px;border-radius:6px;font:900 13px Cinzel,serif;color:#1a1005}
+.u .tier{position:absolute;top:4px;right:4px}
+.tS{background:var(--tS)}.tA{background:var(--tA)}.tB{background:var(--tB)}.tC{background:var(--tC)}.tD{background:var(--tD)}.tTrash{background:var(--tT);font-size:9px}.tq{background:#555;color:#ddd}
+.list .it{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #ffffff12}
+.list .it img{width:56px;height:56px}
+.list .why{color:var(--dim);font-size:13px}
+.el{font-size:12px;font-weight:800;padding:1px 7px;border-radius:999px;border:1px solid}
+.Fire{color:#ff8a5c}.Water{color:#6cc0ff}.Earth{color:#8fd37f}.Thunder{color:#ffd84d}.Light{color:#f4f4f4}.Dark{color:#c79bff}
+select,input[type=search]{min-height:44px;font:16px "Nunito Sans";background:#0e0a06;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{min-height:36px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:#0e0a06;color:var(--dim);font:700 14px "Nunito Sans";cursor:pointer}.chip.on{color:#2a1a05;background:var(--gold);border-color:var(--gold)}
+.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.mem{background:#00000035;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.mem img{width:84px;height:84px}.mem .lead{color:var(--gold2);font:700 12px Cinzel,serif}
+.cov{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.cov span{font-size:13px;padding:3px 10px;border-radius:999px;border:1px solid}.cov .y{color:var(--ok);border-color:#2f6b32}.cov .n{color:var(--bad);border-color:#6b2f2a}
+.modal{position:fixed;inset:0;background:#000b;display:none;align-items:flex-end;justify-content:center;z-index:20}
+.modal.on{display:flex}.sheet{background:var(--panel);border:1px solid var(--line);border-radius:16px 16px 0 0;width:min(640px,100%);max-height:85vh;overflow:auto;padding:16px}
+.note{color:var(--dim);font-size:13px}
+.hide{display:none!important}
+@media(max-width:600px){.grid{grid-template-columns:repeat(auto-fill,minmax(78px,1fr))}.u img{width:56px;height:56px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Brave Frontier Codex</h1>
+  <div class="sub" id="status">Caricamento dati…</div>
+</header>
+<nav>
+  <button data-tab="scan" class="on">Scansiona</button>
+  <button data-tab="box">Il mio box</button>
+  <button data-tab="team">Team</button>
+</nav>
+<main>
+  <section id="tab-scan">
+    <div class="card" id="prep">
+      <h2>Preparazione</h2>
+      <div id="prepTxt" class="note">Scarico unità e tier da BF Companion…</div>
+      <div class="bar"><i id="prepBar"></i></div>
+    </div>
+    <div class="card">
+      <h2>Carica gli screenshot del roster</h2>
+      <p class="note">Dal gioco: Unit → lista unità. Fai uno screenshot per ogni schermata scorrendo verso il basso, con un po' di sovrapposizione tra una e l'altra. Le icone con NEW o PARTY vengono riconosciute lo stesso.</p>
+      <label class="drop" id="drop" for="file">Tocca per scegliere le immagini oppure trascinale qui
+        <input id="file" type="file" accept="image/*" multiple class="hide">
+      </label>
+      <div class="bar hide" id="scanBarW"><i id="scanBar"></i></div>
+      <div id="scanMsg" class="note" style="margin-top:8px"></div>
+    </div>
+    <div class="card hide" id="resCard">
+      <div class="row" style="justify-content:space-between">
+        <h2 id="resTitle">Risultato</h2>
+        <div class="row">
+          <button class="btn alt" id="addBox">Aggiungi al box</button>
+          <button class="btn" id="setBox">Sostituisci il box</button>
+        </div>
+      </div>
+      <p class="note">Bordo arancione = riconoscimento incerto. Tocca un'icona per correggerla o toglierla.</p>
+      <div class="grid" id="resGrid"></div>
+    </div>
+  </section>
+
+  <section id="tab-box" class="hide">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h2 id="boxTitle">Il mio box</h2>
+        <div class="row"><button class="btn alt" id="addManual">+ Aggiungi a mano</button><button class="btn alt" id="clearBox">Svuota</button></div>
+      </div>
+      <div class="row" style="margin:6px 0 10px">
+        <div class="chips" id="boxEl"></div>
+        <label class="note"><input type="checkbox" id="boxFodder"> mostra anche unità sotto 7★</label>
+      </div>
+      <div class="list" id="boxList"></div>
+    </div>
+    <div class="card" id="evoCard">
+      <h2>Da evolvere a Omni</h2>
+      <p class="note">Unità 7★ del tuo box la cui forma Omni ha una buona tier.</p>
+      <div class="list" id="evoList"></div>
+    </div>
+  </section>
+
+  <section id="tab-team" class="hide">
+    <div class="card">
+      <h2>Team consigliato</h2>
+      <div class="row" style="margin-bottom:10px">
+        <label>Elemento del nemico
+          <select id="foe"><option value="">qualsiasi</option><option>Fire</option><option>Water</option><option>Earth</option><option>Thunder</option><option>Light</option><option>Dark</option></select></label>
+        <label class="note"><input type="checkbox" id="use7"> includi unità 7★</label>
+      </div>
+      <div id="teamOut" class="note">Prima aggiungi unità al box.</div>
+    </div>
+    <div class="card">
+      <h2>Le migliori del tuo box</h2>
+      <div class="list" id="topList"></div>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="modal"><div class="sheet">
+  <div class="row" style="justify-content:space-between"><h2 id="mTitle">Correggi unità</h2><button class="btn alt" id="mClose">Chiudi</button></div>
+  <div id="mCur" class="list"></div>
+  <div class="row" style="margin:10px 0"><input type="search" id="mSearch" placeholder="Cerca per nome…" style="flex:1"><button class="btn alt" id="mDel">Rimuovi</button></div>
+  <div class="list" id="mRes"></div>
+</div></div>
+
+<script>
+{
+const SRC='https://bfcompanion.app';
+const TIER_DATE='29/11/2026';
+const TIERS_RAW='Trash:10017,10127,10607,10647,10677,10717,10757,10897,10917,10937,10977,10997,11037,11077,11147,710147,710157,710197,710237,810398,20017,20537,20567,20577,20637,20677,20797,20817,20827,20877,20887,20907,20927,21057,720107,720147,720187,720227,720247,820518,30017,30447,30517,30567,30627,30787,30797,30837,30847,30877,30917,30927,30957,30967,31047,730137,730217,730237,730247,730277,40117,40537,40577,40587,40767,40787,40817,40827,40857,40887,40927,40947,41027,740167,740197,740217,740227,840398,50017,50477,50737,50997,51027,51067,51107,51157,51207,51257,51267,51307,750177,750197,750237,750247,750257,750267,750287,750307,850978,990006,60017,60027,60117,60497,60527,60767,61017,61037,61057,61117,61137,61167,61197,61247,61277,760017,760187,760217,760237,760247,760257,760267,860128,860238;D:10257,10557,10737,10847,10947,11017,11067,11097,20217,20857,20947,720137,720257,820158,820178,30607,30817,30867,30907,30987,31037,830518,40017,40507,40867,40907,40937,40977,840178,50287,50917,50987,51007,51037,51137,51187,51277,750277,60177,60667,60737,61007,61027,61047,61067,61097,860158;C:11027,11047,11057,11087,11117,710247,810178,810338,810378,810528,810918,811118,20157,20327,20617,20837,20967,20987,20997,21007,21037,21047,820388,820398,30167,30897,30947,30997,31007,31067,830118,830328,830418,830538,830918,40167,40607,40877,40897,40917,40987,41017,740157,840128,840368,840378,50167,50317,50657,50757,51047,51167,51217,51327,750137,850158,850178,850368,850378,850388,60097,60257,60317,60357,61087,61147,61157,61217,61257,760277,860368,860378,860548;A:11167,810048,810148,810278,810288,810428,810438,810548,810558,810618,810628,810898,810908,810958,720167,720237,820048,820278,820358,820378,820588,820628,820658,820718,820838,820848,820898,730257,730287,830048,830148,830358,830558,830598,830628,830658,830698,830758,830808,830858,740237,840048,840148,840258,840318,840358,840548,840558,840588,840628,840658,840878,51317,51367,850018,850048,850148,850278,850288,850298,850358,850438,850548,850558,850638,850900,850908,850998,760006,860048,860108,860148,860278,860357,860438,860568,860658,860818,860838,860888,860900,860968,860978;B:710168,710217,710227,810108,810188,810318,810357,810408,810418,810508,810718,810778,810900,810928,20977,21087,21107,720157,820148,820168,820288,820298,820318,820418,820438,820508,820548,820900,830178,830188,830278,830288,830318,830378,830388,830438,830528,830588,830678,830688,830838,830900,41037,740247,840118,840278,840288,840418,840438,840508,840578,840608,840748,840788,840900,51087,51127,51147,51227,51247,51337,750167,850167,850198,850318,850328,850398,850418,850588,850788,850918,9850167,61107,61207,61287,760227,860167,860178,860258,860318,860328,860338,860418,860428,860518,860608,860678,860738;S:810518,810588,810658,810688,810708,810758,810768,810798,810808,810828,810838,810858,810888,810998,811008,811028,811038,820558,820568,820578,820668,820678,820688,820748,820758,820798,820808,820828,820868,820888,820938,820948,820958,820998,730227,830298,830408,830648,830708,830768,830788,830798,830818,830828,830868,830888,830958,830978,830998,831018,840568,840688,840708,840758,840768,840798,840808,840828,840848,840868,840888,840958,840968,840998,841028,750317,850508,850568,850628,850648,850658,850688,850708,850728,850758,850768,850798,850808,850828,850858,850888,850928,850958,850988,851018,860018,860288,860558,860578,860628,860638,860648,860688,860708,860728,860758,860788,860798,860808,860828,860868,860958,860998,861008';
+const TIERS={};TIERS_RAW.split(';').forEach(p=>{const[g,ids]=p.split(':');ids.split(',').forEach(i=>TIERS[i]=g)});
+const TW={S:10,A:8,B:6,C:4,D:2,Trash:1};
+const BEATS={Fire:'Earth',Earth:'Thunder',Thunder:'Water',Water:'Fire',Light:'Dark',Dark:'Light'};
+const EL_IT={Fire:'Fuoco',Water:'Acqua',Earth:'Terra',Thunder:'Tuono',Light:'Luce',Dark:'Buio'};
+// geometria della griglia, misurata su uno screenshot largo 1189 px
+const G={x0:50/1189,px:230.7/1189,s:188/1189,py:220/1189,lt:0.456,lb:1.536};
+function gameTop(P){const W=P.w;for(let y=0;y<P.h/2;y+=2){let s=0;for(let x=0;x<W;x+=8){const q=(y*W+x)*4;s+=P.d[q]+P.d[q+1]+P.d[q+2]}if(s/(W/8)/3>25)return y}return 0}
+const N=32,R0=9,R1=23,C0=3,C1=24;const MASK=[];for(let j=R0;j<R1;j++)for(let i=C0;i<C1;i++)MASK.push(j*N+i);
+const DIM=MASK.length*3;
+let U={},TG={},IDS=[],DESC=null,box=[],scanRes=[],boxEl='',editing=null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const thumb=id=>SRC+'/thumbs/u/'+encodeURIComponent(id)+'.webp';
+const name=id=>U[id]?U[id][0]:'Sconosciuta '+id;
+const rar=id=>U[id]?U[id][1]:0;
+const elem=id=>U[id]?U[id][2]:'';
+const stars=id=>rar(id)===8?'Omni':rar(id)+'★';
+const tierOf=id=>TIERS[id]||'';
+function evoOf(id){if(rar(id)===8)return id;const n=String(+id+1);return U[n]&&U[n][1]===8&&U[n][2]===elem(id)?n:null}
+function tierBadge(id){const t=tierOf(id);if(t)return `<span class="tier t${t}">${t==='Trash'?'Trash':t}</span>`;const e=evoOf(id);if(e&&TIERS[e])return `<span class="tier tq" title="Tier della forma Omni">→${TIERS[e]==='Trash'?'T':TIERS[e]}</span>`;return ''}
+function why(id){const p=TG.power&&TG.power[id];if(!p)return '';const lab=TG.labels||{},un=TG.powerUnit||{};return Object.entries(p).sort((a,b)=>(b[1][1]==='S')-(a[1][1]==='S')).slice(0,3).map(([k,[v]])=>`${lab[k]||k} ${v}${un[k]||''}`).join(' · ')}
+
+// ---------- archivio locale ----------
+const idb={db:null,async open(){if(this.db)return this.db;this.db=await new Promise((res,rej)=>{const r=indexedDB.open('bfcodex',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});return this.db},
+ async get(k){try{const db=await this.open();return await new Promise(r=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(undefined)})}catch(e){return undefined}},
+ async set(k,v){try{const db=await this.open();await new Promise(r=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=r;t.onerror=r})}catch(e){}}};
+function loadBox(){try{box=JSON.parse(localStorage.getItem('bfc_box')||'[]')}catch(e){box=[]}}
+function saveBox(){try{localStorage.setItem('bfc_box',JSON.stringify(box))}catch(e){}renderBox();renderTeam()}
+
+// ---------- dati ----------
+function setPrep(t,p){$('#prepTxt').textContent=t;$('#prepBar').style.width=(p*100).toFixed(0)+'%'}
+async function init(){
+  loadBox();
+  let ver='';try{ver=(await fetch(SRC+'/data/version.json',{cache:'no-store'}).then(r=>r.json())).version}catch(e){}
+  const cached=await idb.get('data');
+  if(cached&&(!ver||cached.ver===ver)){U=cached.U;TG=cached.TG}
+  else{try{[U,TG]=await Promise.all(['units','tags'].map(f=>fetch(SRC+'/data/'+f+'.json').then(r=>r.json())));await idb.set('data',{ver,U,TG})}catch(e){if(cached){U=cached.U;TG=cached.TG}else{setPrep('Non riesco a raggiungere bfcompanion.app. Controlla la connessione e ricarica.',0);return}}}
+  IDS=Object.keys(U);
+  const d=await idb.get('desc');
+  if(d&&d.n===IDS.length&&d.dim===DIM){IDS=d.ids;DESC=d.desc}
+  else await buildIndex();
+  $('#prep').classList.add('hide');
+  $('#status').textContent=`${Object.keys(U).length} unità · dati BF Companion ${ver||''} · tier del ${TIER_DATE}`;
+  renderBox();renderTeam();
+}
+async function buildIndex(){
+  const ids=Object.keys(U).filter(id=>!/\(custom\)/i.test(U[id][0])),out=new Uint8Array(ids.length*DIM),ok=new Uint8Array(ids.length);let done=0,i=0;
+  const cv=new OffscreenCanvas(N,N),g=cv.getContext('2d',{willReadFrequently:true});
+  async function one(k){const id=ids[k];try{const r=await fetch(thumb(id));if(!r.ok)throw 0;const bmp=await createImageBitmap(await r.blob());
+    g.clearRect(0,0,N,N);g.drawImage(bmp,0,0,N,N);const a=g.getImageData(0,0,N,N).data;const o=k*DIM;
+    for(let m=0;m<MASK.length;m++){const p=MASK[m]*4;out[o+m*3]=a[p];out[o+m*3+1]=a[p+1];out[o+m*3+2]=a[p+2]}ok[k]=1}catch(e){}
+    done++;if(done%40===0)setPrep(`Preparo il riconoscimento delle icone (solo la prima volta): ${done}/${ids.length}`,done/ids.length)}
+  await Promise.all(Array.from({length:16},async()=>{while(i<ids.length){const k=i++;await one(k)}}));
+  const keep=ids.map((id,k)=>k).filter(k=>ok[k]);
+  IDS=keep.map(k=>ids[k]);DESC=new Uint8Array(keep.length*DIM);keep.forEach((k,j)=>DESC.set(out.subarray(k*DIM,(k+1)*DIM),j*DIM));
+  await idb.set('desc',{n:Object.keys(U).length,dim:DIM,ids:IDS,desc:DESC});
+}
+
+// ---------- riconoscimento ----------
+function pixels(bmp){const c=new OffscreenCanvas(bmp.width,bmp.height),g=c.getContext('2d',{willReadFrequently:true});g.drawImage(bmp,0,0);return{w:bmp.width,h:bmp.height,d:g.getImageData(0,0,bmp.width,bmp.height).data}}
+function samp(P,x,y,s){const o=new Float32Array(DIM),st=s/N;for(let m=0;m<MASK.length;m++){const j=(MASK[m]/N)|0,i=MASK[m]%N;let r=0,g=0,b=0,n=0;const x0=x+i*st,y0=y+j*st;
+  for(let yy=Math.floor(y0);yy<y0+st;yy++){if(yy<0||yy>=P.h)continue;for(let xx=Math.floor(x0);xx<x0+st;xx++){if(xx<0||xx>=P.w)continue;const q=(yy*P.w+xx)*4;r+=P.d[q];g+=P.d[q+1];b+=P.d[q+2];n++}}
+  n=n||1;o[m*3]=r/n;o[m*3+1]=g/n;o[m*3+2]=b/n}return o}
+function dist(v,t,step){const o=t*DIM;let s=0,c=0;for(let q=0;q<DIM;q+=step){const e=v[q]-DESC[o+q];s+=e*e;c++}return Math.sqrt(s/c)}
+function topK(v,k,step){const best=[];const n=IDS.length;for(let t=0;t<n;t++){const d=dist(v,t,step);if(best.length<k||d<best[best.length-1][0]){best.push([d,t]);best.sort((a,b)=>a[0]-b[0]);if(best.length>k)best.pop()}}return best}
+const tick=()=>new Promise(r=>setTimeout(r,0));
+async function analyze(bmp,prog){
+  const P=pixels(bmp),W=P.w,s=G.s*W,py=G.py*W;
+  const xs=[0,1,2,3,4].map(c=>(G.x0+c*G.px)*W);
+  // area della lista: il gioco è disegnato in 16:9, con bande nere sopra e sotto
+  const top=gameTop(P);let lt=top+G.lt*W,lb=top+G.lb*W;if(lb>P.h+s){lt=0;lb=P.h}
+  const inList=y=>y>=lt-0.15*s&&y+s<=lb+0.15*s&&y>=0&&y+s<=P.h;
+  // 1) trova lo scostamento verticale delle righe (step grossolano, 2 colonne, metà dei campioni)
+  let bestPh=0,bestSc=1e9;
+  for(let ph=0;ph<py;ph+=6*W/1189){let sc=0,n=0;
+    for(let y=ph;y+s<=P.h;y+=py){if(!inList(y))continue;for(const c of [1,3]){const tk=topK(samp(P,xs[c],y,s),1,6);sc+=Math.min(tk[0][0],70);n++}}
+    sc/=n||1;if(sc<bestSc){bestSc=sc;bestPh=ph}await tick()}
+  // 2) per ogni cella: candidati, poi rifinitura della posizione
+  const cells=[];const rows=[];for(let y=bestPh;y+s<=P.h;y+=py)if(inList(y))rows.push(y);
+  let k=0;
+  for(const y of rows){for(let c=0;c<5;c++){
+    const cand=topK(samp(P,xs[c],y,s),12,2);
+    if(cand[0][0]>75){k++;continue}
+    const sc=new Map(cand.map(([d,t])=>[t,d]));const r=Math.round(4*W/1189);
+    for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){if(!dx&&!dy)continue;const v=samp(P,xs[c]+dx*r,y+dy*r,s);for(const t of sc.keys()){const d=dist(v,t,1);if(d<sc.get(t))sc.set(t,d)}}
+    const ord=[...sc.entries()].sort((a,b)=>a[1]-b[1]);const b0=ord[0];const alt=ord.find(([t])=>U[IDS[t]][0]!==U[IDS[b0[0]]][0]);
+    const d=b0[1];
+    if(d<52){cells.push({id:IDS[b0[0]],d,unsure:d>42||(alt&&alt[1]<d*1.25),alts:ord.slice(0,6).map(([t,dd])=>IDS[t])})}
+    k++;prog(k/(rows.length*5));await tick()}}
+  return cells;
+}
+function dedupe(seqs){let removed=0;const out=[...seqs[0]];
+  for(let i=1;i<seqs.length;i++){const A=out,B=seqs[i];let best=0;
+    for(let n=Math.min(A.length,B.length);n>=5;n--){let ok=true;for(let j=0;j<n;j++)if(A[A.length-n+j].id!==B[j].id){ok=false;break}if(ok){best=n;break}}
+    removed+=best;out.push(...B.slice(best))}
+  return{cells:out,removed}}
+async function handleFiles(files){
+  if(!DESC){$('#scanMsg').textContent='Aspetta che finisca la preparazione.';return}
+  files=[...files].filter(f=>f.type.startsWith('image/'));if(!files.length)return;
+  $('#scanBarW').classList.remove('hide');const seqs=[];
+  for(let i=0;i<files.length;i++){$('#scanMsg').textContent=`Analizzo lo screenshot ${i+1} di ${files.length}…`;
+    const bmp=await createImageBitmap(files[i]);seqs.push(await analyze(bmp,p=>$('#scanBar').style.width=((i+p)/files.length*100)+'%'))}
+  const{cells,removed}=dedupe(seqs);scanRes=cells;
+  $('#scanBarW').classList.add('hide');
+  const uns=cells.filter(c=>c.unsure).length;
+  $('#scanMsg').textContent=`Trovate ${cells.length} unità${removed?`, ${removed} doppioni tra screenshot sovrapposti rimossi`:''}${uns?`, ${uns} da controllare`:''}.`;
+  renderScan();
+}
+function renderScan(){
+  $('#resCard').classList.toggle('hide',!scanRes.length);
+  $('#resTitle').textContent=`Riconosciute: ${scanRes.length}`;
+  $('#resGrid').innerHTML=scanRes.map((c,i)=>`<div class="u${c.unsure?' dubbio':''}" data-i="${i}"><img src="${thumb(c.id)}" alt="" loading="lazy">${tierBadge(c.id)}<span class="nm">${esc(name(c.id))}</span><span class="note">${stars(c.id)}</span></div>`).join('');
+}
+function addToBox(list,replace){if(replace)box=[];for(const id of list){const e=box.find(b=>b.id===id);if(e)e.n++;else box.push({id,n:1})}saveBox()}
+
+// ---------- box ----------
+function sortKey(id){const t=tierOf(id)||(evoOf(id)&&TIERS[evoOf(id)]);return (t?TW[t]*100:0)+rar(id)*10}
+function renderBox(){
+  const els=['','Fire','Water','Earth','Thunder','Light','Dark'];
+  $('#boxEl').innerHTML=els.map(e=>`<button class="chip${boxEl===e?' on':''}" data-e="${e}">${e?EL_IT[e]:'Tutti'}</button>`).join('');
+  const all=$('#boxFodder').checked;
+  const list=box.filter(b=>U[b.id]&&(all||rar(b.id)>=7)&&(!boxEl||elem(b.id)===boxEl)).sort((a,b)=>sortKey(b.id)-sortKey(a.id));
+  $('#boxTitle').textContent=`Il mio box (${box.reduce((s,b)=>s+b.n,0)} unità)`;
+  $('#boxList').innerHTML=list.length?list.map(b=>row(b.id,b.n)).join(''):'<p class="note">Nessuna unità. Scansiona i tuoi screenshot o aggiungile a mano.</p>';
+  const evo=box.filter(b=>rar(b.id)===7&&evoOf(b.id)&&TIERS[evoOf(b.id)]&&TW[TIERS[evoOf(b.id)]]>=6&&!box.some(x=>x.id===evoOf(b.id))).sort((a,b)=>TW[TIERS[evoOf(b.id)]]-TW[TIERS[evoOf(a.id)]]);
+  $('#evoCard').classList.toggle('hide',!evo.length);
+  $('#evoList').innerHTML=evo.map(b=>{const e=evoOf(b.id);return `<div class="it"><img src="${thumb(e)}" alt="" loading="lazy"><div><b>${esc(name(e))}</b> <span class="el ${elem(e)}">${EL_IT[elem(e)]}</span><div class="why">${esc(why(e))}</div></div><span class="tier t${TIERS[e]}">${TIERS[e]}</span></div>`}).join('');
+}
+function row(id,n){return `<div class="it" data-id="${esc(id)}"><img src="${thumb(id)}" alt="" loading="lazy"><div><b>${esc(name(id))}</b>${n>1?` <span class="note">×${n}</span>`:''} <span class="el ${elem(id)}">${EL_IT[elem(id)]||''}</span> <span class="note">${stars(id)}</span><div class="why">${esc(why(id)||(evoOf(id)&&evoOf(id)!==id?'Omni: '+name(evoOf(id)):''))}</div></div>${tierBadge(id)}</div>`}
+
+// ---------- team ----------
+const ROLES=[['mit','Mitigazione'],['bbf','BB fill'],['atk','ATK buff'],['heal','Cura'],['spark','Spark'],['crit','Critico'],['elem','Elementale'],['critrate','Crit rate']];
+function has(id,r){const t=TG.units&&TG.units[id];return !!(t&&t[r]&&/[BS]/.test(t[r]))}
+function pw(id,r){const p=TG.power&&TG.power[id];return p&&p[r]?p[r][0]:0}
+function renderTeam(){
+  const foe=$('#foe').value,use7=$('#use7').checked;
+  let pool=[...new Set(box.map(b=>b.id))].filter(id=>U[id]&&(rar(id)===8||(use7&&rar(id)===7)));
+  const top=pool.slice().sort((a,b)=>sortKey(b)-sortKey(a)).slice(0,15);
+  $('#topList').innerHTML=top.length?top.map(id=>row(id,1)).join(''):'<p class="note">Nessuna unità Omni nel box.</p>';
+  if(!pool.length){$('#teamOut').innerHTML='<p class="note">Nel box non ci sono unità Omni'+(use7?' o 7★':'')+'. Scansiona il roster o attiva «includi unità 7★».</p>';return}
+  const base=id=>{let s=TW[tierOf(id)]||(evoOf(id)&&TW[TIERS[evoOf(id)]]?TW[TIERS[evoOf(id)]]*0.6:2);if(foe){if(BEATS[elem(id)]===foe)s+=3;if(BEATS[foe]===elem(id))s-=3}return s};
+  const mx={};ROLES.forEach(([r])=>mx[r]=Math.max(1,...pool.map(id=>pw(id,r))));
+  const team=[],reason={};
+  for(const[r,lab] of ROLES){if(team.length>=5)break;if(team.some(id=>has(id,r)))continue;
+    const c=pool.filter(id=>!team.includes(id)&&has(id,r)).sort((a,b)=>(base(b)+4*pw(b,r)/mx[r])-(base(a)+4*pw(a,r)/mx[r]))[0];
+    if(c){team.push(c);reason[c]=lab}}
+  pool.filter(id=>!team.includes(id)).sort((a,b)=>base(b)-base(a)).slice(0,5-team.length).forEach(id=>{team.push(id);reason[id]='Tier più alta'});
+  const lt=id=>Object.values((TG.units&&TG.units[id])||{}).filter(v=>v.includes('L')).length;
+  const lead=team.slice().sort((a,b)=>(lt(b)*2+base(b))-(lt(a)*2+base(a)))[0];
+  $('#teamOut').innerHTML=`<div class="team">${team.map(id=>`<div class="mem">${id===lead?'<div class="lead">Leader</div>':'<div class="lead">&nbsp;</div>'}<img src="${thumb(id)}" alt=""><div><b>${esc(name(id))}</b></div><div class="row" style="justify-content:center;margin:4px 0">${tierBadge(id)} <span class="el ${elem(id)}">${EL_IT[elem(id)]}</span></div><div class="why">Scelta per: ${esc(reason[id])}</div><div class="why">${esc(why(id))}</div></div>`).join('')}</div>
+  <div class="cov">${ROLES.map(([r,l])=>{const y=team.some(id=>has(id,r));return `<span class="${y?'y':'n'}">${y?'✓':'✗'} ${l}</span>`}).join('')}</div>
+  <p class="note">Il team copre prima i ruoli base (mitigazione, BB fill, ATK buff, cura, danno), scegliendo per ogni ruolo l'unità più forte che hai, poi completa con le tier più alte. Aggiungi tu l'unità amica.</p>`;
+}
+
+// ---------- modifica / ricerca ----------
+function openEdit(mode,i){editing={mode,i};$('#modal').classList.add('on');$('#mSearch').value='';
+  const cur=mode==='scan'?scanRes[i]:mode==='box'?{id:i}:null;
+  $('#mTitle').textContent=mode==='add'?'Aggiungi unità':'Correggi unità';$('#mDel').classList.toggle('hide',mode==='add');
+  $('#mCur').innerHTML=cur?row(cur.id,1):'';
+  const alts=mode==='scan'?scanRes[i].alts.filter(a=>a!==cur.id):[];
+  $('#mRes').innerHTML=alts.length?'<p class="note">Altre possibilità:</p>'+alts.map(id=>row(id,1)).join(''):'';
+  setTimeout(()=>$('#mSearch').focus(),50)}
+function pick(id){const{mode,i}=editing;
+  if(mode==='scan'){scanRes[i].id=id;scanRes[i].unsure=false;renderScan()}
+  else if(mode==='box'){const e=box.find(b=>b.id===i);if(e){const t=box.find(b=>b.id===id);if(t&&t!==e){t.n+=e.n;box=box.filter(b=>b!==e)}else e.id=id}saveBox()}
+  else addToBox([id],false);
+  $('#modal').classList.remove('on')}
+$('#mSearch').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();if(q.length<2)return;
+  const r=Object.keys(U).filter(id=>U[id][0].toLowerCase().includes(q)).sort((a,b)=>rar(b)-rar(a)).slice(0,30);
+  $('#mRes').innerHTML=r.map(id=>row(id,1)).join('')||'<p class="note">Nessun risultato.</p>'});
+$('#mRes').addEventListener('click',e=>{const it=e.target.closest('.it');if(it)pick(it.dataset.id)});
+$('#mClose').onclick=()=>$('#modal').classList.remove('on');
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')$('#modal').classList.remove('on')});
+$('#mDel').onclick=()=>{const{mode,i}=editing;if(mode==='scan'){scanRes.splice(i,1);renderScan()}else{const e=box.find(b=>b.id===i);if(e&&e.n>1)e.n--;else box=box.filter(b=>b.id!==i);saveBox()}$('#modal').classList.remove('on')};
+
+// ---------- eventi ----------
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));['scan','box','team'].forEach(t=>$('#tab-'+t).classList.toggle('hide',t!==b.dataset.tab))});
+$('#file').addEventListener('change',e=>{handleFiles(e.target.files);e.target.value=''});
+const dz=$('#drop');dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('hot')});dz.addEventListener('dragleave',()=>dz.classList.remove('hot'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('hot');handleFiles(e.dataTransfer.files)});
+$('#resGrid').addEventListener('click',e=>{const u=e.target.closest('.u');if(u)openEdit('scan',+u.dataset.i)});
+$('#boxList').addEventListener('click',e=>{const it=e.target.closest('.it');if(it)openEdit('box',it.dataset.id)});
+$('#addBox').onclick=()=>{addToBox(scanRes.map(c=>c.id),false);$('#scanMsg').textContent='Aggiunte al box.';};
+$('#setBox').onclick=()=>{addToBox(scanRes.map(c=>c.id),true);$('#scanMsg').textContent='Box sostituito con questa scansione.';};
+$('#addManual').onclick=()=>openEdit('add');
+$('#clearBox').onclick=()=>{if($('#clearBox').dataset.c){box=[];saveBox();delete $('#clearBox').dataset.c;$('#clearBox').textContent='Svuota'}else{$('#clearBox').dataset.c=1;$('#clearBox').textContent='Conferma: svuota'}};
+$('#boxEl').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){boxEl=c.dataset.e;renderBox()}});
+$('#boxFodder').onchange=renderBox;$('#foe').onchange=renderTeam;$('#use7').onchange=renderTeam;
+window.BFC={handleFiles,get scanRes(){return scanRes},get box(){return box}};
+init();
+}
+</script>
+</body>
+</html>
