@@ -85,7 +85,7 @@ select,input[type=search]{min-height:44px;font:16px "Nunito Sans";background:#0e
     </div>
     <div class="card">
       <h2>Carica gli screenshot del roster</h2>
-      <p class="note">Dal gioco: Unit → lista unità. Fai uno screenshot per ogni schermata scorrendo verso il basso, con un po' di sovrapposizione tra una e l'altra. Le icone con NEW o PARTY vengono riconosciute lo stesso.</p>
+      <p class="note">Funziona con qualunque schermata che mostri icone di unità: la lista unità (uno screenshot per schermata, scorrendo verso il basso), la scelta di un'unità premio, una squadra… Le icone con NEW o PARTY vengono riconosciute lo stesso.</p>
       <label class="drop" id="drop" for="file">Tocca per scegliere le immagini oppure trascinale qui
         <input id="file" type="file" accept="image/*" multiple class="hide">
       </label>
@@ -226,30 +226,65 @@ function samp(P,x,y,s){const o=new Float32Array(DIM),st=s/N;for(let m=0;m<MASK.l
 function dist(v,t,step){const o=t*DIM;let s=0,c=0;for(let q=0;q<DIM;q+=step){const e=v[q]-DESC[o+q];s+=e*e;c++}return Math.sqrt(s/c)}
 function topK(v,k,step){const best=[];const n=IDS.length;for(let t=0;t<n;t++){const d=dist(v,t,step);if(best.length<k||d<best[best.length-1][0]){best.push([d,t]);best.sort((a,b)=>a[0]-b[0]);if(best.length>k)best.pop()}}return best}
 const tick=()=>new Promise(r=>setTimeout(r,0));
+// ---- rilevatore di icone: trova le cornici delle unità in qualunque schermata ----
+// bordo sinistro = pixel scuro con cornice chiara a destra; bordo destro = il contrario.
+// Le coppie di bordi verticali alla distanza giusta danno le icone; da quelle si ricava la griglia.
+function findIcons(P){
+  const W=P.w,H=P.h,n=W*H,lum=new Float32Array(n),D=60,o=Math.max(2,Math.round(3*W/1189));
+  for(let i=0,q=0;i<n;i++,q+=4)lum[i]=(P.d[q]+P.d[q+1]+P.d[q+2])/3;
+  const L=new Uint8Array(n),R=new Uint8Array(n);
+  for(let y=0;y<H;y++){const r=y*W;for(let x=o;x<W-o;x++){const v=lum[r+x];if(v>=D)continue;
+    if(lum[r+x+o]>D+50){L[r+x]=1;L[r+x+1]=1}if(lum[r+x-o]>D+50){R[r+x]=1;R[r+x+1]=1}}}
+  const smin=Math.round(0.11*W),smax=Math.round(0.19*W),minLen=0.4*smin;
+  function runs(M){const out=new Map();for(let x=0;x<W;x++){let s=-1,p=-9,lst=null;
+    for(let y=0;y<=H;y++){const on=y<H&&M[y*W+x];if(!on)continue;if(y-p>3){if(s>=0&&p-s>=minLen)(lst=lst||[]).push([s,p]);s=y}p=y}
+    if(s>=0&&p-s>=minLen)(lst=lst||[]).push([s,p]);if(lst)out.set(x,lst)}return out}
+  const Lr=runs(L),Rr=runs(R),boxes=[];
+  for(const[x,lst]of Lr)for(const[y0,y1]of lst)for(let s=smin;s<=smax;s++){const rr=Rr.get(x+s);if(!rr)continue;
+    for(const[a0,a1]of rr){const ov=Math.min(y1,a1)-Math.max(y0,a0);if(ov>0.5*s)boxes.push({q:ov/s,x,y:Math.max(y0,a0),s,ov})}}
+  boxes.sort((a,b)=>b.q-a.q);const keep=[];
+  for(const b of boxes)if(keep.every(k=>Math.abs(b.x-k.x)>k.s*0.5||Math.abs(b.y-k.y)>k.s*0.6))keep.push(b);
+  if(!keep.length)return null;
+  const S=keep.map(b=>b.s).sort((a,b)=>a-b)[keep.length>>1];
+  const cs=keep.map(b=>[b.x+b.s/2,b.y+b.ov/2]);
+  function fitp(ax){const ds=[];for(let i=0;i<cs.length;i++)for(let j=i+1;j<cs.length;j++)if(Math.abs(cs[i][1-ax]-cs[j][1-ax])<S/3){const d=Math.abs(cs[i][ax]-cs[j][ax]);if(d>0.8*S)ds.push(d)}
+    if(!ds.length)return null;let best=null;for(let p=1.0*S;p<1.6*S;p+=0.5){let sc=0;for(const d of ds)sc+=Math.cos(2*Math.PI*d/p);sc/=ds.length;if(!best||sc>best[0]+1e-9)best=[sc,p]}return best[1]}
+  const px=fitp(0)||1.2*S,py=fitp(1)||1.25*S;
+  const circ=(vals,p)=>{let sx=0,sy=0;for(const v of vals){const a=v/p*2*Math.PI;sx+=Math.cos(a);sy+=Math.sin(a)}const m=Math.atan2(sy,sx);return ((m%(2*Math.PI))+2*Math.PI)%(2*Math.PI)/(2*Math.PI)*p};
+  const phx=circ(cs.map(c=>c[0]),px),phy=circ(cs.map(c=>c[1]),py);
+  const gate=(M,x,y0,y1)=>{let hit=0,tot=0;for(let y=y0;y<y1;y++){tot++;for(let xx=Math.max(0,x-4);xx<=Math.min(W-1,x+4);xx++)if(M[y*W+xx]){hit++;break}}return tot?hit/tot:0};
+  const cells=[],M=S*188/181;
+  for(let cy=phy;cy-S/2<H;cy+=py)for(let cx=phx;cx-S/2<W;cx+=px){
+    if(cx-S/2<-2||cx+S/2>W+2||cy-0.35*S<0||cy+0.35*S>H)continue;
+    const y0=Math.round(cy-0.3*S),y1=Math.round(cy+0.3*S),l=Math.round(cx-S/2),r=Math.round(cx+S/2);
+    if(Math.max(gate(L,l,y0,y1),gate(R,r,y0,y1))>=0.7)cells.push({x:cx-M/2,y:cy-M/2,s:M})}
+  return cells.length?cells:null;
+}
 async function analyze(bmp,prog){
-  const P=pixels(bmp),W=P.w,s=G.s*W,py=G.py*W;
-  const xs=[0,1,2,3,4].map(c=>(G.x0+c*G.px)*W);
-  // area della lista: il gioco è disegnato in 16:9, con bande nere sopra e sotto
-  const top=gameTop(P);let lt=top+G.lt*W,lb=top+G.lb*W;if(lb>P.h+s){lt=0;lb=P.h}
-  const inList=y=>y>=lt-0.15*s&&y+s<=lb+0.15*s&&y>=0&&y+s<=P.h;
-  // 1) trova lo scostamento verticale delle righe (step grossolano, 2 colonne, metà dei campioni)
-  let bestPh=0,bestSc=1e9;
-  for(let ph=0;ph<py;ph+=6*W/1189){let sc=0,n=0;
-    for(let y=ph;y+s<=P.h;y+=py){if(!inList(y))continue;for(const c of [1,3]){const tk=topK(samp(P,xs[c],y,s),1,6);sc+=Math.min(tk[0][0],70);n++}}
-    sc/=n||1;if(sc<bestSc){bestSc=sc;bestPh=ph}await tick()}
-  // 2) per ogni cella: candidati, poi rifinitura della posizione
-  const cells=[];const rows=[];for(let y=bestPh;y+s<=P.h;y+=py)if(inList(y))rows.push(y);
-  let k=0;
-  for(const y of rows){for(let c=0;c<5;c++){
-    const cand=topK(samp(P,xs[c],y,s),12,2);
+  const P=pixels(bmp),W=P.w;
+  let boxes=findIcons(P);
+  if(!boxes)boxes=legacyBoxes(P);
+  const cells=[];let k=0;
+  for(const b of boxes){
+    const cand=topK(samp(P,b.x,b.y,b.s),12,2);
     if(cand[0][0]>75){k++;continue}
     const sc=new Map(cand.map(([d,t])=>[t,d]));const r=Math.round(4*W/1189);
-    for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){if(!dx&&!dy)continue;const v=samp(P,xs[c]+dx*r,y+dy*r,s);for(const t of sc.keys()){const d=dist(v,t,1);if(d<sc.get(t))sc.set(t,d)}}
+    for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){if(!dx&&!dy)continue;const v=samp(P,b.x+dx*r,b.y+dy*r,b.s);for(const t of sc.keys()){const d=dist(v,t,1);if(d<sc.get(t))sc.set(t,d)}}
     const ord=[...sc.entries()].sort((a,b)=>a[1]-b[1]);const b0=ord[0];const alt=ord.find(([t])=>U[IDS[t]][0]!==U[IDS[b0[0]]][0]);
     const d=b0[1];
-    if(d<52){cells.push({id:IDS[b0[0]],d,unsure:d>42||(alt&&alt[1]<d*1.25),alts:ord.slice(0,6).map(([t,dd])=>IDS[t])})}
-    k++;prog(k/(rows.length*5));await tick()}}
+    if(d<52)cells.push({id:IDS[b0[0]],d,unsure:d>42||(alt&&alt[1]<d*1.25),alts:ord.slice(0,6).map(([t])=>IDS[t])});
+    k++;prog(k/boxes.length);await tick()}
   return cells;
+}
+// riserva: griglia fissa della lista unità, se il rilevatore non trova nessuna cornice
+function legacyBoxes(P){
+  const W=P.w,s=G.s*W,py=G.py*W,xs=[0,1,2,3,4].map(c=>(G.x0+c*G.px)*W);
+  const top=gameTop(P);let lt=top+G.lt*W,lb=top+G.lb*W;if(lb>P.h+s){lt=0;lb=P.h}
+  let bestPh=0,bestSc=1e9;
+  for(let ph=0;ph<py;ph+=6*W/1189){let sc=0,n=0;
+    for(let y=ph;y+s<=P.h;y+=py){if(y<lt-0.15*s||y+s>lb+0.15*s)continue;for(const c of [1,3]){sc+=Math.min(topK(samp(P,xs[c],y,s),1,6)[0][0],70);n++}}
+    sc/=n||1;if(sc<bestSc){bestSc=sc;bestPh=ph}}
+  const out=[];for(let y=bestPh;y+s<=P.h;y+=py)if(y>=lt-0.15*s&&y+s<=lb+0.15*s)for(const x of xs)out.push({x,y,s});return out;
 }
 function dedupe(seqs){let removed=0;const out=[...seqs[0]];
   for(let i=1;i<seqs.length;i++){const A=out,B=seqs[i];let best=0;
