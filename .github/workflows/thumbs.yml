@@ -1,0 +1,25 @@
+name: build-thumbs
+on:
+  push:
+    branches: [tools]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+      - run: mkdir -p data && python tools/build_thumbs.py
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git checkout --orphan data-out
+          git rm -rf --cached . > /dev/null
+          git add -f data/thumbs32.bin data/thumbs32.json
+          git commit -m "miniature 32x32"
+          git push -f origin data-out
