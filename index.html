@@ -40,7 +40,8 @@ h2{font:700 20px Cinzel,serif;color:var(--gold);margin:0 0 8px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
 .u{position:relative;text-align:center;font-size:12px;line-height:1.2;cursor:pointer;background:#00000030;border-radius:10px;padding:6px 4px;border:1px solid transparent}
 .u img{width:64px;height:64px;display:block;margin:0 auto 4px}
-.u.dubbio{border-color:var(--warn)}.u.sel{border-color:var(--gold2);background:#e9b94922}
+.u.dubbio{border-color:var(--warn)}.u.up{border-color:var(--tS);box-shadow:0 0 12px rgba(255,138,92,.55)}.u.up.dubbio{border-color:var(--warn)}
+.up-card{border:1px solid #8a3a1e;background:linear-gradient(rgba(255,138,92,.14),rgba(255,138,92,.04));border-radius:12px;padding:12px;margin:8px 0 12px}.up-card h3{margin:0 0 4px;font:700 17px Cinzel,serif;color:var(--tS)}.u.sel{border-color:var(--gold2);background:#e9b94922}
 .u .nm{display:block;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .u .cnt{position:absolute;top:4px;left:6px;background:#000c;border-radius:8px;padding:0 5px;font-weight:800}
 .tier{display:inline-grid;place-items:center;min-width:26px;height:22px;padding:0 5px;border-radius:6px;font:900 13px Cinzel,serif;color:#1a1005}
@@ -99,7 +100,8 @@ select,input[type=search]{min-height:44px;font:16px "Nunito Sans";background:#0e
           <button class="btn" id="setBox">Sostituisci il box</button>
         </div>
       </div>
-      <p class="note">Bordo arancione = riconoscimento incerto. Tocca un'icona per correggerla o toglierla.</p>
+      <div id="upBox" class="up-card hide"><h3 id="upTitle"></h3><p class="note">La loro forma Omni è nella fascia alta della tier list: conviene evolverle e potenziarle.</p><div class="list" id="upList"></div></div>
+      <p class="note">Bordo arancione = riconoscimento incerto. Bordo rosso brace = unità da potenziare. Tocca un'icona per correggerla o toglierla.</p>
       <div class="grid" id="resGrid"></div>
     </div>
   </section>
@@ -117,8 +119,8 @@ select,input[type=search]{min-height:44px;font:16px "Nunito Sans";background:#0e
       <div class="list" id="boxList"></div>
     </div>
     <div class="card" id="evoCard">
-      <h2>Da evolvere a Omni</h2>
-      <p class="note">Unità 7★ del tuo box la cui forma Omni ha una buona tier.</p>
+      <h2>Da potenziare</h2>
+      <p class="note">Unità del tuo box non ancora Omni, la cui forma Omni è tier S o A.</p>
       <div class="list" id="evoList"></div>
     </div>
   </section>
@@ -170,7 +172,13 @@ const rar=id=>U[id]?U[id][1]:0;
 const elem=id=>U[id]?U[id][2]:'';
 const stars=id=>rar(id)===8?'Omni':rar(id)+'★';
 const tierOf=id=>TIERS[id]||'';
-function evoOf(id){if(rar(id)===8)return id;const n=String(+id+1);return U[n]&&U[n][1]===8&&U[n][2]===elem(id)?n:null}
+// risale la catena evolutiva (id consecutivi, stesso elemento, rarità crescente) fino alla forma Omni
+function evoChain(id){const ch=[String(id)];let cur=String(id);for(let k=0;k<7&&rar(cur)<8;k++){const n=String(+cur+1);if(!U[n]||U[n][2]!==elem(id)||U[n][1]<=rar(cur))return null;ch.push(n);cur=n}return rar(cur)===8?ch:null}
+function evoOf(id){if(rar(id)===8)return id;const c=evoChain(id);return c?c[c.length-1]:null}
+// unità non ancora Omni la cui forma Omni ha tier S (o A), e che non possiedi già in forma Omni
+function upgrades(ids,owned){const best={};for(const id of ids){if(!U[id]||rar(id)>=8)continue;const c=evoChain(id);if(!c)continue;const o=c[c.length-1],t=TIERS[o];if(t!=='S'&&t!=='A')continue;if(owned.has(o))continue;if(!best[o]||rar(id)>rar(best[o].id))best[o]={id,omni:o,tier:t,steps:c.length-1}}
+  return Object.values(best).sort((a,b)=>(TW[b.tier]-TW[a.tier])||(rar(b.id)-rar(a.id)))}
+function upRow(u){return `<div class="it" data-id="${esc(u.id)}"><img src="${thumb(u.omni)}" alt="" loading="lazy"><div><b>${esc(name(u.omni))}</b> <span class="el ${elem(u.omni)}">${EL_IT[elem(u.omni)]}</span><div class="why">Ce l'hai a ${stars(u.id)}${name(u.id)!==name(u.omni)?' ('+esc(name(u.id))+')':''} · ${u.steps===1?'manca 1 evoluzione':'mancano '+u.steps+' evoluzioni'} per l'Omni</div><div class="why">${esc(why(u.omni))}</div></div><span class="tier t${u.tier}">${u.tier}</span></div>`}
 function tierBadge(id){const t=tierOf(id);if(t)return `<span class="tier t${t}">${t==='Trash'?'Trash':t}</span>`;const e=evoOf(id);if(e&&TIERS[e])return `<span class="tier tq" title="Tier della forma Omni">→${TIERS[e]==='Trash'?'T':TIERS[e]}</span>`;return ''}
 function why(id){const p=TG.power&&TG.power[id];if(!p)return '';const lab=TG.labels||{},un=TG.powerUnit||{};return Object.entries(p).sort((a,b)=>(b[1][1]==='S')-(a[1][1]==='S')).slice(0,3).map(([k,[v]])=>`${lab[k]||k} ${v}${un[k]||''}`).join(' · ')}
 
@@ -257,13 +265,19 @@ async function handleFiles(files){
   const{cells,removed}=dedupe(seqs);scanRes=cells;
   $('#scanBarW').classList.add('hide');
   const uns=cells.filter(c=>c.unsure).length;
-  $('#scanMsg').textContent=`Trovate ${cells.length} unità${removed?`, ${removed} doppioni tra screenshot sovrapposti rimossi`:''}${uns?`, ${uns} da controllare`:''}.`;
   renderScan();
+  const nUp=upgrades(cells.map(c=>c.id),new Set([...cells.map(c=>c.id),...box.map(b=>b.id)])).filter(u=>u.tier==='S').length;
+  $('#scanMsg').textContent=`Trovate ${cells.length} unità${removed?`, ${removed} doppioni tra screenshot sovrapposti rimossi`:''}${uns?`, ${uns} da controllare`:''}.${nUp?` ⚡ ${nUp} possono diventare tier S: guarda «Da potenziare».`:''}`;
 }
 function renderScan(){
   $('#resCard').classList.toggle('hide',!scanRes.length);
   $('#resTitle').textContent=`Riconosciute: ${scanRes.length}`;
-  $('#resGrid').innerHTML=scanRes.map((c,i)=>`<div class="u${c.unsure?' dubbio':''}" data-i="${i}"><img src="${thumb(c.id)}" alt="" loading="lazy">${tierBadge(c.id)}<span class="nm">${esc(name(c.id))}</span><span class="note">${stars(c.id)}</span></div>`).join('');
+  const owned=new Set([...scanRes.map(c=>c.id),...box.map(b=>b.id)]);
+  const ups=upgrades(scanRes.map(c=>c.id),owned),upIds=new Set(ups.map(u=>u.id)),nS=ups.filter(u=>u.tier==='S').length;
+  $('#upBox').classList.toggle('hide',!ups.length);
+  $('#upTitle').textContent=nS?`Da potenziare: ${nS} unità che diventano tier S${ups.length>nS?` (+${ups.length-nS} tier A)`:''}`:`Da potenziare: ${ups.length} unità che diventano tier A`;
+  $('#upList').innerHTML=ups.map(upRow).join('');
+  $('#resGrid').innerHTML=scanRes.map((c,i)=>`<div class="u${c.unsure?' dubbio':''}${upIds.has(c.id)?' up':''}" data-i="${i}"><img src="${thumb(c.id)}" alt="" loading="lazy">${tierBadge(c.id)}<span class="nm">${esc(name(c.id))}</span><span class="note">${stars(c.id)}</span></div>`).join('');
 }
 function addToBox(list,replace){if(replace)box=[];for(const id of list){const e=box.find(b=>b.id===id);if(e)e.n++;else box.push({id,n:1})}saveBox()}
 
@@ -276,9 +290,9 @@ function renderBox(){
   const list=box.filter(b=>U[b.id]&&(all||rar(b.id)>=7)&&(!boxEl||elem(b.id)===boxEl)).sort((a,b)=>sortKey(b.id)-sortKey(a.id));
   $('#boxTitle').textContent=`Il mio box (${box.reduce((s,b)=>s+b.n,0)} unità)`;
   $('#boxList').innerHTML=list.length?list.map(b=>row(b.id,b.n)).join(''):'<p class="note">Nessuna unità. Scansiona i tuoi screenshot o aggiungile a mano.</p>';
-  const evo=box.filter(b=>rar(b.id)===7&&evoOf(b.id)&&TIERS[evoOf(b.id)]&&TW[TIERS[evoOf(b.id)]]>=6&&!box.some(x=>x.id===evoOf(b.id))).sort((a,b)=>TW[TIERS[evoOf(b.id)]]-TW[TIERS[evoOf(a.id)]]);
+  const evo=upgrades(box.map(b=>b.id),new Set(box.map(b=>b.id)));
   $('#evoCard').classList.toggle('hide',!evo.length);
-  $('#evoList').innerHTML=evo.map(b=>{const e=evoOf(b.id);return `<div class="it"><img src="${thumb(e)}" alt="" loading="lazy"><div><b>${esc(name(e))}</b> <span class="el ${elem(e)}">${EL_IT[elem(e)]}</span><div class="why">${esc(why(e))}</div></div><span class="tier t${TIERS[e]}">${TIERS[e]}</span></div>`}).join('');
+  $('#evoList').innerHTML=evo.map(upRow).join('');
 }
 function row(id,n){return `<div class="it" data-id="${esc(id)}"><img src="${thumb(id)}" alt="" loading="lazy"><div><b>${esc(name(id))}</b>${n>1?` <span class="note">×${n}</span>`:''} <span class="el ${elem(id)}">${EL_IT[elem(id)]||''}</span> <span class="note">${stars(id)}</span><div class="why">${esc(why(id)||(evoOf(id)&&evoOf(id)!==id?'Omni: '+name(evoOf(id)):''))}</div></div>${tierBadge(id)}</div>`}
 
