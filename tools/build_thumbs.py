@@ -26,3 +26,11 @@ with cf.ThreadPoolExecutor(16) as ex:
 open("data/thumbs32.bin", "wb").write(out)
 json.dump({"ids": ok, "units": U}, open("data/thumbs32.json", "w"))
 print(len(ok), "thumbs")
+
+# copia della pagina e dei dati del sito, per studiare il team builder di BF Companion
+for name in ["", "data/tags.json", "data/details.json", "data/version.json"]:
+    try:
+        b = urllib.request.urlopen(f"{SRC}/{name}", timeout=60).read()
+        open("data/site_" + (name.replace("/", "_") or "index.html"), "wb").write(b)
+    except Exception as e:
+        print("skip", name, e)
