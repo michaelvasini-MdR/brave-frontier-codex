@@ -121,6 +121,22 @@ select,input[type=search]{min-height:44px;font:16px "Nunito Sans";background:#0e
       </div>
       <div class="list" id="boxList"></div>
     </div>
+    <div class="card" id="bfcCard">
+      <h2>Usa il box su BF Companion</h2>
+      <p class="note">BF Companion ha un suggeritore di team molto completo (pulsante <b>Fill</b> nella sezione Team), ma il box va segnato un'unità alla volta. Da qui lo passi in un colpo solo. Le unità vengono <b>aggiunte</b> al box che hai già su BF Companion, niente viene cancellato.</p>
+      <details class="note" style="margin:8px 0"><summary><b>Prima volta: crea il segnalibro</b> (una volta sola)</summary>
+        <ol style="margin:8px 0 0;padding-left:20px">
+          <li>Premi <b>Copia segnalibro</b>.</li>
+          <li>In Chrome aggiungi ai preferiti una pagina qualsiasi (la stellina ☆ nel menu ⋮), poi modifica quel preferito: come nome scrivi <b>Codex box</b>, come indirizzo incolla il testo copiato.</li>
+        </ol></details>
+      <ol class="note" style="margin:6px 0 10px;padding-left:20px">
+        <li>Premi <b>Copia codice box</b>.</li>
+        <li>Apri <b>bfcompanion.app</b>, tocca la barra degli indirizzi, scrivi <b>Codex box</b> e scegli il preferito con quel nome che compare sotto.</li>
+        <li>Incolla il codice nella finestra che si apre e conferma.</li>
+      </ol>
+      <div class="row"><button class="btn" id="copyBox">Copia codice box</button><button class="btn alt" id="copyBm">Copia segnalibro</button></div>
+      <div id="copyMsg" class="note" style="margin-top:8px"></div>
+    </div>
     <div class="card" id="evoCard">
       <h2>Da potenziare</h2>
       <p class="note">Unità del tuo box non ancora Omni, la cui forma Omni è tier S o A.</p>
@@ -154,7 +170,7 @@ select,input[type=search]{min-height:44px;font:16px "Nunito Sans";background:#0e
 
 <script>
 {
-const VERSION='0.7';
+const VERSION='0.8';
 const SRC='https://bfcompanion.app';
 const TIER_DATE='29/11/2026';
 const TIERS_RAW='Trash:10017,10127,10607,10647,10677,10717,10757,10897,10917,10937,10977,10997,11037,11077,11147,710147,710157,710197,710237,810398,20017,20537,20567,20577,20637,20677,20797,20817,20827,20877,20887,20907,20927,21057,720107,720147,720187,720227,720247,820518,30017,30447,30517,30567,30627,30787,30797,30837,30847,30877,30917,30927,30957,30967,31047,730137,730217,730237,730247,730277,40117,40537,40577,40587,40767,40787,40817,40827,40857,40887,40927,40947,41027,740167,740197,740217,740227,840398,50017,50477,50737,50997,51027,51067,51107,51157,51207,51257,51267,51307,750177,750197,750237,750247,750257,750267,750287,750307,850978,990006,60017,60027,60117,60497,60527,60767,61017,61037,61057,61117,61137,61167,61197,61247,61277,760017,760187,760217,760237,760247,760257,760267,860128,860238;D:10257,10557,10737,10847,10947,11017,11067,11097,20217,20857,20947,720137,720257,820158,820178,30607,30817,30867,30907,30987,31037,830518,40017,40507,40867,40907,40937,40977,840178,50287,50917,50987,51007,51037,51137,51187,51277,750277,60177,60667,60737,61007,61027,61047,61067,61097,860158;C:11027,11047,11057,11087,11117,710247,810178,810338,810378,810528,810918,811118,20157,20327,20617,20837,20967,20987,20997,21007,21037,21047,820388,820398,30167,30897,30947,30997,31007,31067,830118,830328,830418,830538,830918,40167,40607,40877,40897,40917,40987,41017,740157,840128,840368,840378,50167,50317,50657,50757,51047,51167,51217,51327,750137,850158,850178,850368,850378,850388,60097,60257,60317,60357,61087,61147,61157,61217,61257,760277,860368,860378,860548;A:11167,810048,810148,810278,810288,810428,810438,810548,810558,810618,810628,810898,810908,810958,720167,720237,820048,820278,820358,820378,820588,820628,820658,820718,820838,820848,820898,730257,730287,830048,830148,830358,830558,830598,830628,830658,830698,830758,830808,830858,740237,840048,840148,840258,840318,840358,840548,840558,840588,840628,840658,840878,51317,51367,850018,850048,850148,850278,850288,850298,850358,850438,850548,850558,850638,850900,850908,850998,760006,860048,860108,860148,860278,860357,860438,860568,860658,860818,860838,860888,860900,860968,860978;B:710168,710217,710227,810108,810188,810318,810357,810408,810418,810508,810718,810778,810900,810928,20977,21087,21107,720157,820148,820168,820288,820298,820318,820418,820438,820508,820548,820900,830178,830188,830278,830288,830318,830378,830388,830438,830528,830588,830678,830688,830838,830900,41037,740247,840118,840278,840288,840418,840438,840508,840578,840608,840748,840788,840900,51087,51127,51147,51227,51247,51337,750167,850167,850198,850318,850328,850398,850418,850588,850788,850918,9850167,61107,61207,61287,760227,860167,860178,860258,860318,860328,860338,860418,860428,860518,860608,860678,860738;S:810518,810588,810658,810688,810708,810758,810768,810798,810808,810828,810838,810858,810888,810998,811008,811028,811038,820558,820568,820578,820668,820678,820688,820748,820758,820798,820808,820828,820868,820888,820938,820948,820958,820998,730227,830298,830408,830648,830708,830768,830788,830798,830818,830828,830868,830888,830958,830978,830998,831018,840568,840688,840708,840758,840768,840798,840808,840828,840848,840868,840888,840958,840968,840998,841028,750317,850508,850568,850628,850648,850658,850688,850708,850728,850758,850768,850798,850808,850828,850858,850888,850928,850958,850988,851018,860018,860288,860558,860578,860628,860638,860648,860688,860708,860728,860758,860788,860798,860808,860828,860868,860958,860998,861008';
@@ -404,6 +420,14 @@ $('#boxList').addEventListener('click',e=>{const it=e.target.closest('.it');if(i
 $('#addBox').onclick=()=>{addToBox(scanRes.map(c=>c.id),false);$('#scanMsg').textContent='Aggiunte al box.';};
 $('#setBox').onclick=()=>{addToBox(scanRes.map(c=>c.id),true);$('#scanMsg').textContent='Box sostituito con questa scansione.';};
 $('#addManual').onclick=()=>openEdit('add');
+// esportazione del box verso BF Companion: codice da incollare + segnalibro che lo scrive in bf.mine / bf.minen
+const BOOKMARKLET="javascript:(()=>{if(!/bfcompanion\\.app$/.test(location.hostname)){alert('Apri prima bfcompanion.app e poi usa questo segnalibro.');return}var c=prompt('Incolla il codice del box copiato dal Brave Frontier Codex:');if(!c)return;try{var j=JSON.parse(c.trim().replace(/^BFCODEX1:/,''));var m=new Set(JSON.parse(localStorage.getItem('bf.mine')||'[]'));var n=JSON.parse(localStorage.getItem('bf.minen')||'{}');var a=0;j.mine.forEach(function(id){if(!m.has(id)){m.add(id);a++}});Object.keys(j.minen||{}).forEach(function(id){n[id]=Math.max(n[id]||1,j.minen[id])});localStorage.setItem('bf.mine',JSON.stringify(Array.from(m)));localStorage.setItem('bf.minen',JSON.stringify(n));alert('Fatto: '+a+' unit\u00e0 aggiunte al tuo box di BF Companion ('+m.size+' in totale).');location.reload()}catch(e){alert('Codice non valido: copialo di nuovo dal Codex.')}})()";
+async function copyText(txt,ok){try{await navigator.clipboard.writeText(txt);$('#copyMsg').textContent=ok}catch(e){
+  $('#copyMsg').innerHTML='';const ta=document.createElement('textarea');ta.value=txt;ta.readOnly=true;ta.rows=3;ta.style.cssText='width:100%;font:12px monospace';
+  $('#copyMsg').append('Copia a mano il testo qui sotto (tienilo premuto → Seleziona tutto → Copia):',ta);ta.select()}}
+$('#copyBox').onclick=()=>{const ids=box.filter(b=>U[b.id]).map(b=>b.id);if(!ids.length){$('#copyMsg').textContent='Il box è vuoto: prima scansiona le tue unità.';return}
+  const minen={};box.forEach(b=>{if(b.n>1)minen[b.id]=b.n});copyText('BFCODEX1:'+JSON.stringify({mine:ids,minen}),`Codice copiato (${ids.length} unità). Ora aprilo su bfcompanion.app con il segnalibro «Codex box».`)};
+$('#copyBm').onclick=()=>copyText(BOOKMARKLET,'Segnalibro copiato: crea il preferito «Codex box» e incollalo come indirizzo.');
 $('#clearBox').onclick=()=>{if($('#clearBox').dataset.c){box=[];saveBox();delete $('#clearBox').dataset.c;$('#clearBox').textContent='Svuota'}else{$('#clearBox').dataset.c=1;$('#clearBox').textContent='Conferma: svuota'}};
 $('#boxEl').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){boxEl=c.dataset.e;renderBox()}});
 $('#boxFodder').onchange=renderBox;$('#foe').onchange=renderTeam;$('#use7').onchange=renderTeam;
