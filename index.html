@@ -61,6 +61,15 @@ select,input[type=search]{min-height:44px;font:16px "Nunito Sans";background:#0e
 .modal{position:fixed;inset:0;background:#000b;display:none;align-items:flex-end;justify-content:center;z-index:20}
 .modal.on{display:flex}.sheet{background:var(--panel);border:1px solid var(--line);border-radius:16px 16px 0 0;width:min(640px,100%);max-height:85vh;overflow:auto;padding:16px}
 .note{color:var(--dim);font-size:13px}
+.abuild{border-top:1px solid #ffffff14;padding:12px 0}.abuild:first-child{border-top:0}
+.amem{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:8px 0 4px}
+.am{position:relative;text-align:center;font-size:11.5px;line-height:1.2;background:#00000030;border-radius:10px;padding:6px 3px;border:1px solid transparent}
+.am img{width:52px;height:52px;display:block;margin:0 auto 3px}.am.n img{filter:grayscale(1) brightness(.55)}
+.am.y{border-color:#2f6b32}.am.u{border-color:var(--warn)}
+.am .ast{position:absolute;top:3px;left:5px;font-weight:900}.am.y .ast{color:var(--ok)}.am.u .ast{color:var(--warn)}.am.n .ast{color:var(--bad)}
+.am .tier{position:absolute;top:3px;right:3px;transform:scale(.85)}
+.am .nm{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.why a{color:var(--gold2)}
 .ver{font:800 13px "Nunito Sans";color:#2a1a05;background:var(--gold);border-radius:999px;padding:2px 9px}
 .upd{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 max(4vw,14px) 10px;padding:10px 14px;border:1px solid var(--gold);border-radius:12px;background:rgba(233,185,73,.12);color:var(--gold2);font-weight:700}
 .hide{display:none!important}
@@ -146,6 +155,11 @@ select,input[type=search]{min-height:44px;font:16px "Nunito Sans";background:#0e
 
   <section id="tab-team" class="hide">
     <div class="card">
+      <h2>Arena e Colosseo: squadre collaudate</h2>
+      <p class="note">Squadre consigliate dalla community di Brave Frontier Global nel 2020 (le più recenti trovate). Per ognuna vedi quante unità hai già: <b>✓</b> ce l'hai Omni, <b>↑</b> ce l'hai ma va evoluta, <b>✗</b> ti manca. Ordinate dalla più completa per te.</p>
+      <div id="arenaList"></div>
+    </div>
+    <div class="card">
       <h2>Team consigliato</h2>
       <div class="row" style="margin-bottom:10px">
         <label>Elemento del nemico
@@ -170,7 +184,7 @@ select,input[type=search]{min-height:44px;font:16px "Nunito Sans";background:#0e
 
 <script>
 {
-const VERSION='0.8';
+const VERSION='0.9';
 const SRC='https://bfcompanion.app';
 const TIER_DATE='29/11/2026';
 const TIERS_RAW='Trash:10017,10127,10607,10647,10677,10717,10757,10897,10917,10937,10977,10997,11037,11077,11147,710147,710157,710197,710237,810398,20017,20537,20567,20577,20637,20677,20797,20817,20827,20877,20887,20907,20927,21057,720107,720147,720187,720227,720247,820518,30017,30447,30517,30567,30627,30787,30797,30837,30847,30877,30917,30927,30957,30967,31047,730137,730217,730237,730247,730277,40117,40537,40577,40587,40767,40787,40817,40827,40857,40887,40927,40947,41027,740167,740197,740217,740227,840398,50017,50477,50737,50997,51027,51067,51107,51157,51207,51257,51267,51307,750177,750197,750237,750247,750257,750267,750287,750307,850978,990006,60017,60027,60117,60497,60527,60767,61017,61037,61057,61117,61137,61167,61197,61247,61277,760017,760187,760217,760237,760247,760257,760267,860128,860238;D:10257,10557,10737,10847,10947,11017,11067,11097,20217,20857,20947,720137,720257,820158,820178,30607,30817,30867,30907,30987,31037,830518,40017,40507,40867,40907,40937,40977,840178,50287,50917,50987,51007,51037,51137,51187,51277,750277,60177,60667,60737,61007,61027,61047,61067,61097,860158;C:11027,11047,11057,11087,11117,710247,810178,810338,810378,810528,810918,811118,20157,20327,20617,20837,20967,20987,20997,21007,21037,21047,820388,820398,30167,30897,30947,30997,31007,31067,830118,830328,830418,830538,830918,40167,40607,40877,40897,40917,40987,41017,740157,840128,840368,840378,50167,50317,50657,50757,51047,51167,51217,51327,750137,850158,850178,850368,850378,850388,60097,60257,60317,60357,61087,61147,61157,61217,61257,760277,860368,860378,860548;A:11167,810048,810148,810278,810288,810428,810438,810548,810558,810618,810628,810898,810908,810958,720167,720237,820048,820278,820358,820378,820588,820628,820658,820718,820838,820848,820898,730257,730287,830048,830148,830358,830558,830598,830628,830658,830698,830758,830808,830858,740237,840048,840148,840258,840318,840358,840548,840558,840588,840628,840658,840878,51317,51367,850018,850048,850148,850278,850288,850298,850358,850438,850548,850558,850638,850900,850908,850998,760006,860048,860108,860148,860278,860357,860438,860568,860658,860818,860838,860888,860900,860968,860978;B:710168,710217,710227,810108,810188,810318,810357,810408,810418,810508,810718,810778,810900,810928,20977,21087,21107,720157,820148,820168,820288,820298,820318,820418,820438,820508,820548,820900,830178,830188,830278,830288,830318,830378,830388,830438,830528,830588,830678,830688,830838,830900,41037,740247,840118,840278,840288,840418,840438,840508,840578,840608,840748,840788,840900,51087,51127,51147,51227,51247,51337,750167,850167,850198,850318,850328,850398,850418,850588,850788,850918,9850167,61107,61207,61287,760227,860167,860178,860258,860318,860328,860338,860418,860428,860518,860608,860678,860738;S:810518,810588,810658,810688,810708,810758,810768,810798,810808,810828,810838,810858,810888,810998,811008,811028,811038,820558,820568,820578,820668,820678,820688,820748,820758,820798,820808,820828,820868,820888,820938,820948,820958,820998,730227,830298,830408,830648,830708,830768,830788,830798,830818,830828,830868,830888,830958,830978,830998,831018,840568,840688,840708,840758,840768,840798,840808,840828,840848,840868,840888,840958,840968,840998,841028,750317,850508,850568,850628,850648,850658,850688,850708,850728,850758,850768,850798,850808,850828,850858,850888,850928,850958,850988,851018,860018,860288,860558,860578,860628,860638,860648,860688,860708,860728,860758,860788,860798,860808,860828,860868,860958,860998,861008';
@@ -369,7 +383,18 @@ function row(id,n){return `<div class="it" data-id="${esc(id)}"><img src="${thum
 const ROLES=[['mit','Mitigazione'],['bbf','BB fill'],['atk','ATK buff'],['heal','Cura'],['spark','Spark'],['crit','Critico'],['elem','Elementale'],['critrate','Crit rate']];
 function has(id,r){const t=TG.units&&TG.units[id];return !!(t&&t[r]&&/[BS]/.test(t[r]))}
 function pw(id,r){const p=TG.power&&TG.power[id];return p&&p[r]?p[r][0]:0}
+// squadre PvP raccolte dai thread di aiuto del wiki di Brave Frontier Global (2020); l = leader, m = altri membri (id Omni)
+const ARENA_BUILDS=[{"t": "Colosseo · 0 BC", "d": "febbraio 2020", "src": "https://bravefrontierglobal.fandom.com/f/p/3729807825174529550", "l": "820748", "m": ["850568", "850688", "820718", "820808"], "n": "Riduzione cumulativa del costo BB del 70%: i BB partono quasi subito. Karl con la sfera Lad Mirazh."}, {"t": "Colosseo · 0 BC", "d": "gennaio 2020", "src": "https://bravefrontierglobal.fandom.com/f/p/3706468603789313545", "l": "850658", "m": ["850568", "850808", "820808", "850688"], "n": "Riduzione cumulativa del costo BB del 70%. Tilith con Iridescent Hope, Karl con Lad Mirazh."}, {"t": "Colosseo · 0 BC", "d": "aprile 2020", "src": "https://bravefrontierglobal.fandom.com/f/p/3773906477383681569/r/3785559956783105488", "l": "830808", "m": ["850568", "820718", "810798", "850688"], "n": "Riduzioni del costo BB sommate da leader skill, extra skill e sfere."}, {"t": "Arena", "d": "marzo 2020", "src": "https://bravefrontierglobal.fandom.com/f/p/3750681819217921558/r/3762007975133185245", "l": "830828", "m": ["830278", "730257", "830708", "830598"], "n": "Squadra PvP mono-Terra consigliata per l’arena."}, {"t": "Arena e Colosseo · mono-Tuono", "d": "aprile 2020", "src": "https://bravefrontierglobal.fandom.com/f/p/3773906477383681569", "l": "840658", "m": ["840798", "840048", "840318", "740237"], "n": "La leader skill di Fennia aumenta i punti arena (ABP) e Colosseo (CBP) guadagnati a ogni vittoria."}, {"t": "Vortex Arena · Electrical Showdown", "d": "settembre 2020", "src": "https://bravefrontierglobal.fandom.com/f/p/3884651890343937607", "l": "740237", "m": ["840958", "840418", "40897", "40907"], "n": "Squadra mono-Tuono per la Vortex Arena; Tenacious Charge Marlo come alternativa."}];
+function ownState(omni){if(box.some(b=>b.id===omni))return 'y';if(box.some(b=>evoOf(b.id)===omni))return 'u';return 'n'}
+function renderArena(){
+  const L=ARENA_BUILDS.map(b=>{const ids=[b.l,...b.m],st=ids.map(ownState);return{b,ids,st,sc:st.filter(s=>s==='y').length*2+st.filter(s=>s==='u').length}}).sort((a,b)=>b.sc-a.sc);
+  $('#arenaList').innerHTML=L.map(({b,ids,st})=>{const nY=st.filter(s=>s==='y').length,nU=st.filter(s=>s==='u').length;
+    return `<div class="abuild"><div class="row" style="justify-content:space-between"><b>${esc(b.t)}</b><span class="note">${nY}/5 pronte${nU?` · ${nU} da evolvere`:''}</span></div>
+    <div class="amem">${ids.map((id,i)=>`<div class="am ${st[i]}"><img src="${thumb(id)}" alt="" loading="lazy"><span class="ast">${st[i]==='y'?'✓':st[i]==='u'?'↑':'✗'}</span><span class="nm">${i===0?'<b>Leader</b> ':''}${esc(name(id))}</span>${tierBadge(id)}</div>`).join('')}</div>
+    <p class="why">${esc(b.n)} · <a href="${b.src}" target="_blank" rel="noopener">fonte, ${esc(b.d)}</a></p></div>`}).join('');
+}
 function renderTeam(){
+  renderArena();
   const foe=$('#foe').value,use7=$('#use7').checked;
   let pool=[...new Set(box.map(b=>b.id))].filter(id=>U[id]&&(rar(id)===8||(use7&&rar(id)===7)));
   const top=pool.slice().sort((a,b)=>sortKey(b)-sortKey(a)).slice(0,15);
