@@ -40,7 +40,7 @@ h2{font:700 20px Cinzel,serif;color:var(--gold);margin:0 0 8px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
 .u{position:relative;text-align:center;font-size:12px;line-height:1.2;cursor:pointer;background:#00000030;border-radius:10px;padding:6px 4px;border:1px solid transparent}
 .u img{width:64px;height:64px;display:block;margin:0 auto 4px}
-.u.dubbio{border-color:var(--warn)}.u.up{border-color:var(--tS);box-shadow:0 0 12px rgba(255,138,92,.55)}.u.up.dubbio{border-color:var(--warn)}
+.u.dubbio{border-color:var(--warn)}.u.unk{border:1px dashed var(--line)}.u.up{border-color:var(--tS);box-shadow:0 0 12px rgba(255,138,92,.55)}.u.up.dubbio{border-color:var(--warn)}
 .up-card{border:1px solid #8a3a1e;background:linear-gradient(rgba(255,138,92,.14),rgba(255,138,92,.04));border-radius:12px;padding:12px;margin:8px 0 12px}.up-card h3{margin:0 0 4px;font:700 17px Cinzel,serif;color:var(--tS)}.u.sel{border-color:var(--gold2);background:#e9b94922}
 .u .nm{display:block;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .u .cnt{position:absolute;top:4px;left:6px;background:#000c;border-radius:8px;padding:0 5px;font-weight:800}
@@ -115,6 +115,9 @@ select,input[type=search]{min-height:44px;font:16px "Nunito Sans";background:#0e
       <div id="upBox" class="up-card hide"><h3 id="upTitle"></h3><p class="note">La loro forma Omni è nella fascia alta della tier list: conviene evolverle e potenziarle.</p><div class="list" id="upList"></div></div>
       <p class="note">Bordo arancione = riconoscimento incerto. Bordo rosso brace = unità da potenziare. Tocca un'icona per correggerla o toglierla.</p>
       <div class="grid" id="resGrid"></div>
+      <details id="unkCard" class="hide" style="margin-top:14px"><summary><b id="unkTitle">Icone non riconosciute</b></summary>
+        <p class="note">Il Codex non le ha trovate tra le miniature di BF Companion: di solito è fodder non censito (cristalli, vasi) oppure un'unità con la <b>grafica alternativa</b>. Tocca un'icona e scegli l'unità: verrà aggiunta ai risultati e il Codex <b>imparerà</b> a riconoscerla nelle prossime scansioni.</p>
+        <div class="grid" id="unkGrid"></div></details>
     </div>
   </section>
 
@@ -184,7 +187,7 @@ select,input[type=search]{min-height:44px;font:16px "Nunito Sans";background:#0e
 
 <script>
 {
-const VERSION='0.9.1';
+const VERSION='0.10';
 const SRC='https://bfcompanion.app';
 const TIER_DATE='29/11/2026';
 const TIERS_RAW='Trash:10017,10127,10607,10647,10677,10717,10757,10897,10917,10937,10977,10997,11037,11077,11147,710147,710157,710197,710237,810398,20017,20537,20567,20577,20637,20677,20797,20817,20827,20877,20887,20907,20927,21057,720107,720147,720187,720227,720247,820518,30017,30447,30517,30567,30627,30787,30797,30837,30847,30877,30917,30927,30957,30967,31047,730137,730217,730237,730247,730277,40117,40537,40577,40587,40767,40787,40817,40827,40857,40887,40927,40947,41027,740167,740197,740217,740227,840398,50017,50477,50737,50997,51027,51067,51107,51157,51207,51257,51267,51307,750177,750197,750237,750247,750257,750267,750287,750307,850978,990006,60017,60027,60117,60497,60527,60767,61017,61037,61057,61117,61137,61167,61197,61247,61277,760017,760187,760217,760237,760247,760257,760267,860128,860238;D:10257,10557,10737,10847,10947,11017,11067,11097,20217,20857,20947,720137,720257,820158,820178,30607,30817,30867,30907,30987,31037,830518,40017,40507,40867,40907,40937,40977,840178,50287,50917,50987,51007,51037,51137,51187,51277,750277,60177,60667,60737,61007,61027,61047,61067,61097,860158;C:11027,11047,11057,11087,11117,710247,810178,810338,810378,810528,810918,811118,20157,20327,20617,20837,20967,20987,20997,21007,21037,21047,820388,820398,30167,30897,30947,30997,31007,31067,830118,830328,830418,830538,830918,40167,40607,40877,40897,40917,40987,41017,740157,840128,840368,840378,50167,50317,50657,50757,51047,51167,51217,51327,750137,850158,850178,850368,850378,850388,60097,60257,60317,60357,61087,61147,61157,61217,61257,760277,860368,860378,860548;A:11167,810048,810148,810278,810288,810428,810438,810548,810558,810618,810628,810898,810908,810958,720167,720237,820048,820278,820358,820378,820588,820628,820658,820718,820838,820848,820898,730257,730287,830048,830148,830358,830558,830598,830628,830658,830698,830758,830808,830858,740237,840048,840148,840258,840318,840358,840548,840558,840588,840628,840658,840878,51317,51367,850018,850048,850148,850278,850288,850298,850358,850438,850548,850558,850638,850900,850908,850998,760006,860048,860108,860148,860278,860357,860438,860568,860658,860818,860838,860888,860900,860968,860978;B:710168,710217,710227,810108,810188,810318,810357,810408,810418,810508,810718,810778,810900,810928,20977,21087,21107,720157,820148,820168,820288,820298,820318,820418,820438,820508,820548,820900,830178,830188,830278,830288,830318,830378,830388,830438,830528,830588,830678,830688,830838,830900,41037,740247,840118,840278,840288,840418,840438,840508,840578,840608,840748,840788,840900,51087,51127,51147,51227,51247,51337,750167,850167,850198,850318,850328,850398,850418,850588,850788,850918,9850167,61107,61207,61287,760227,860167,860178,860258,860318,860328,860338,860418,860428,860518,860608,860678,860738;S:810518,810588,810658,810688,810708,810758,810768,810798,810808,810828,810838,810858,810888,810998,811008,811028,811038,820558,820568,820578,820668,820678,820688,820748,820758,820798,820808,820828,820868,820888,820938,820948,820958,820998,730227,830298,830408,830648,830708,830768,830788,830798,830818,830828,830868,830888,830958,830978,830998,831018,840568,840688,840708,840758,840768,840798,840808,840828,840848,840868,840888,840958,840968,840998,841028,750317,850508,850568,850628,850648,850658,850688,850708,850728,850758,850768,850798,850808,850828,850858,850888,850928,850958,850988,851018,860018,860288,860558,860578,860628,860638,860648,860688,860708,860728,860758,860788,860798,860808,860828,860868,860958,860998,861008';
@@ -195,7 +198,7 @@ const EL_IT={Fire:'Fuoco',Water:'Acqua',Earth:'Terra',Thunder:'Tuono',Light:'Luc
 // geometria della griglia, misurata su uno screenshot largo 1189 px
 const N=32,R0=9,R1=23,C0=3,C1=24;const MASK=[];for(let j=R0;j<R1;j++)for(let i=C0;i<C1;i++)MASK.push(j*N+i);
 const DIM=MASK.length*3;
-let U={},TG={},IDS=[],DESC=null,box=[],scanRes=[],boxEl='',editing=null;
+let U={},TG={},IDS=[],DESC=null,box=[],scanRes=[],unknownRes=[],boxEl='',editing=null;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const thumb=id=>SRC+'/thumbs/u/'+encodeURIComponent(id)+'.webp';
@@ -230,7 +233,7 @@ async function checkVersion(){
       $('#updBtn').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(v.version))}}catch(e){}}
 function setPrep(t,p){$('#prepTxt').textContent=t;$('#prepBar').style.width=(p*100).toFixed(0)+'%'}
 async function init(){
-  loadBox();checkVersion();
+  loadBox();loadLearned();checkVersion();
   let ver='';try{ver=(await fetch(SRC+'/data/version.json',{cache:'no-store'}).then(r=>r.json())).version}catch(e){}
   const cached=await idb.get('data');
   if(cached&&(!ver||cached.ver===ver)){U=cached.U;TG=cached.TG}
@@ -304,9 +307,17 @@ function findIcons(P){
     if(Math.max(gate(L,l,y0,y1),gate(R,r,y0,y1))>=0.7)cells.push({x:cx-M/2,y:cy-M/2,s:M,cx,cy,sd:S})}
   return cells.length?cells:null;
 }
+// ---- icone imparate dalle correzioni (grafiche alternative, cornici particolari) ----
+let LEARNED=[];
+function loadLearned(){try{LEARNED=JSON.parse(localStorage.getItem('bfc_learned')||'[]').map(l=>({id:l.id,v:Uint8Array.from(atob(l.v),c=>c.charCodeAt(0))}))}catch(e){LEARNED=[]}}
+function learn(id,v){if(!v||!U[id])return;const q=Uint8Array.from(v,x=>Math.max(0,Math.min(255,Math.round(x))));
+  LEARNED=LEARNED.filter(l=>dist2(l.v,q)>8);LEARNED.push({id,v:q});if(LEARNED.length>400)LEARNED.shift();
+  try{localStorage.setItem('bfc_learned',JSON.stringify(LEARNED.map(l=>({id:l.id,v:btoa(String.fromCharCode(...l.v))}))))}catch(e){}}
+function dist2(a,b){let s=0;for(let q=0;q<DIM;q++){const e=a[q]-b[q];s+=e*e}return Math.sqrt(s/DIM)}
+function cropURL(bmp,x,y,s){try{const c=document.createElement('canvas');c.width=c.height=72;c.getContext('2d').drawImage(bmp,x,y,s,s,0,0,72,72);return c.toDataURL('image/jpeg',0.8)}catch(e){return ''}}
 async function analyze(bmp,prog){
   const P=pixels(bmp),W=P.w,u=W/1189;
-  const boxes=findIcons(P)||[];if(!boxes.length)return [];
+  const boxes=findIcons(P)||[];if(!boxes.length)return {cells:[],unknown:[]};
   // calibrazione per screenshot: scala e spostamento verticale del ritaglio cambiano tra gioco, Unit Selector e siti web.
   // Si provano su un campione di icone e si tiene la combinazione che le riconosce meglio.
   const pick=boxes.length<=6?boxes:[0,1,2,3,4,5].map(i=>boxes[Math.floor(i*(boxes.length-1)/5)]);
@@ -315,20 +326,25 @@ async function analyze(bmp,prog){
       for(const b of pick){const s=b.sd*k;sc+=topK(samp(P,b.cx-s/2,b.cy-s/2+dy*u,s),1,6)[0][0]}
       sc/=pick.length;if(sc<cal.sc)cal={k,dy,sc}}
     prog(0.15*(k-0.975)/0.125);await tick()}
-  const cells=[];let n=0;const r=Math.round(3*u);
+  const r=Math.round(3*u);
+  // confronto di una cella a una data scala: candidati, poi rifinitura di posizione e scala; tiene il descrittore migliore
+  function match(b,k,dyy){const s0=b.sd*k,cy=b.cy+dyy;const v0=samp(P,b.cx-s0/2,cy-s0/2,s0);const cand=topK(v0,12,2);
+    const sc=new Map(cand.map(([d,t])=>[t,d]));let best={d:cand[0][0],t:cand[0][1],v:v0,x:b.cx-s0/2,y:cy-s0/2,s:s0};
+    for(const f of [0.985,1,1.015])for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){if(f===1&&!dx&&!dy)continue;const s=s0*f,x=b.cx-s/2+dx*r,y=cy-s/2+dy*r;
+      const v=samp(P,x,y,s);for(const t of sc.keys()){const d=dist(v,t,1);if(d<sc.get(t))sc.set(t,d);if(d<best.d)best={d,t,v,x,y,s}}}
+    best.ord=[...sc.entries()].sort((a,b)=>a[1]-b[1]);return best}
+  const cells=[],unknown=[];let n=0;
   for(const b of boxes){
-    const s0=b.sd*cal.k,x0=b.cx-s0/2,y0=b.cy-s0/2+cal.dy*u;
-    const cand=topK(samp(P,x0,y0,s0),12,2);
-    if(cand[0][0]>75){n++;continue}
-    const sc=new Map(cand.map(([d,t])=>[t,d]));
-    for(const f of [0.985,1,1.015])for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){if(f===1&&!dx&&!dy)continue;const s=s0*f;
-      const v=samp(P,b.cx-s/2+dx*r,b.cy-s/2+cal.dy*u+dy*r,s);for(const t of sc.keys()){const d=dist(v,t,1);if(d<sc.get(t))sc.set(t,d)}}
-    const ord=[...sc.entries()].sort((a,b)=>a[1]-b[1]);const b0=ord[0];const alt=ord.find(([t])=>U[IDS[t]][0]!==U[IDS[b0[0]]][0]);
-    const d=b0[1];
-    // sotto 26 è sicura; 26-36 incerta (bordo arancione); oltre 36 non è nel database (es. fodder non censito) e si scarta
-    if(d<36)cells.push({id:IDS[b0[0]],d,unsure:d>26||(alt&&alt[1]<d*1.25),alts:ord.slice(0,6).map(([t])=>IDS[t])});
+    let m=match(b,cal.k,cal.dy*u);
+    // cornici speciali (bianche/argento): il disegno è più piccolo dentro la cornice
+    if(m.d>26)for(const k of [0.8,0.85,0.9,0.95]){const m2=match(b,k,cal.dy*u);if(m2.d<m.d)m=m2}
+    let id=IDS[m.t],d=m.d,learned=false;
+    for(const l of LEARNED){const dl=dist2(m.v,l.v);if(dl<Math.min(d,30)){d=dl;id=l.id;learned=true}}
+    if(d<36){const alt=m.ord.find(([t])=>U[IDS[t]][0]!==U[id][0]);
+      cells.push({id,d,learned,v:m.v,unsure:!learned&&(d>26||(alt&&alt[1]<d*1.25)),alts:m.ord.slice(0,6).map(([t])=>IDS[t])})}
+    else unknown.push({v:m.v,img:cropURL(bmp,m.x,m.y,m.s)});
     n++;prog(0.15+0.85*n/boxes.length);await tick()}
-  return cells;
+  return {cells,unknown};
 }
 
 // unisce gli screenshot che si sovrappongono, in qualunque ordine siano stati caricati:
@@ -342,15 +358,17 @@ function dedupe(seqs){let removed=0;let S=seqs.filter(s=>s.length).map(s=>[...s]
 async function handleFiles(files){
   if(!DESC){$('#scanMsg').textContent='Aspetta che finisca la preparazione.';return}
   files=[...files].filter(f=>f.type.startsWith('image/'));if(!files.length)return;
-  $('#scanBarW').classList.remove('hide');const seqs=[];
+  $('#scanBarW').classList.remove('hide');const seqs=[],unk=[];
   for(let i=0;i<files.length;i++){$('#scanMsg').textContent=`Analizzo lo screenshot ${i+1} di ${files.length}…`;
-    const bmp=await createImageBitmap(files[i]);seqs.push(await analyze(bmp,p=>$('#scanBar').style.width=((i+p)/files.length*100)+'%'))}
+    const bmp=await createImageBitmap(files[i]);const a=await analyze(bmp,p=>$('#scanBar').style.width=((i+p)/files.length*100)+'%');seqs.push(a.cells);unk.push(...a.unknown)}
   const{cells,removed}=dedupe(seqs);scanRes=cells;
+  // le icone non riconosciute si raggruppano per somiglianza (stessa icona ripetuta = un gruppo con il suo conteggio)
+  unknownRes=[];for(const x of unk){const g=unknownRes.find(g=>dist2(g.v,x.v)<12);if(g)g.n++;else unknownRes.push({...x,n:1})}
   $('#scanBarW').classList.add('hide');
   const uns=cells.filter(c=>c.unsure).length;
   renderScan();
   const nUp=upgrades(cells.map(c=>c.id),new Set([...cells.map(c=>c.id),...box.map(b=>b.id)])).filter(u=>u.tier==='S').length;
-  $('#scanMsg').textContent=`[Codex v${VERSION}] Trovate ${cells.length} unità${removed?`, ${removed} doppioni tra screenshot sovrapposti rimossi`:''}${uns?`, ${uns} da controllare`:''}.${nUp?` ⚡ ${nUp} possono diventare tier S: guarda «Da potenziare».`:''}`;
+  $('#scanMsg').textContent=`[Codex v${VERSION}] Trovate ${cells.length} unità${removed?`, ${removed} doppioni tra screenshot sovrapposti rimossi`:''}${uns?`, ${uns} da controllare`:''}${unknownRes.length?`, ${unknownRes.length} icone non riconosciute (in fondo)`:''}.${nUp?` ⚡ ${nUp} possono diventare tier S: guarda «Da potenziare».`:''}`;
 }
 function renderScan(){
   $('#resCard').classList.toggle('hide',!scanRes.length);
@@ -360,7 +378,10 @@ function renderScan(){
   $('#upBox').classList.toggle('hide',!ups.length);
   $('#upTitle').textContent=nS?`Da potenziare: ${nS} unità che diventano tier S${ups.length>nS?` (+${ups.length-nS} tier A)`:''}`:`Da potenziare: ${ups.length} unità che diventano tier A`;
   $('#upList').innerHTML=ups.map(upRow).join('');
-  $('#resGrid').innerHTML=scanRes.map((c,i)=>`<div class="u${c.unsure?' dubbio':''}${upIds.has(c.id)?' up':''}" data-i="${i}"><img src="${thumb(c.id)}" alt="" loading="lazy">${tierBadge(c.id)}<span class="nm">${esc(name(c.id))}</span><span class="note">${stars(c.id)}</span></div>`).join('');
+  $('#resGrid').innerHTML=scanRes.map((c,i)=>`<div class="u${c.unsure?' dubbio':''}${upIds.has(c.id)?' up':''}" data-i="${i}"><img src="${thumb(c.id)}" alt="" loading="lazy">${tierBadge(c.id)}<span class="nm">${esc(name(c.id))}</span><span class="note">${stars(c.id)}${c.learned?' · imparata':''}</span></div>`).join('');
+  $('#unkCard').classList.toggle('hide',!unknownRes.length);
+  $('#unkTitle').textContent=`Icone non riconosciute (${unknownRes.length})`;
+  $('#unkGrid').innerHTML=unknownRes.map((c,i)=>`<div class="u unk" data-u="${i}">${c.img?`<img src="${c.img}" alt="">`:''}${c.n>1?`<span class="cnt">×${c.n}</span>`:''}<span class="nm">Tocca per scegliere</span></div>`).join('');
 }
 function addToBox(list,replace){if(replace)box=[];for(const id of list){const e=box.find(b=>b.id===id);if(e)e.n++;else box.push({id,n:1})}saveBox()}
 
@@ -417,13 +438,14 @@ function renderTeam(){
 // ---------- modifica / ricerca ----------
 function openEdit(mode,i){editing={mode,i};$('#modal').classList.add('on');$('#mSearch').value='';
   const cur=mode==='scan'?scanRes[i]:mode==='box'?{id:i}:null;
-  $('#mTitle').textContent=mode==='add'?'Aggiungi unità':'Correggi unità';$('#mDel').classList.toggle('hide',mode==='add');
-  $('#mCur').innerHTML=cur?row(cur.id,1):'';
+  $('#mTitle').textContent=mode==='add'?'Aggiungi unità':mode==='unk'?'Che unità è?':'Correggi unità';$('#mDel').classList.toggle('hide',mode==='add');
+  $('#mCur').innerHTML=cur?row(cur.id,1):mode==='unk'&&unknownRes[i].img?`<p class="note"><img src="${unknownRes[i].img}" alt="" style="width:72px;height:72px;vertical-align:middle;margin-right:10px">Cerca l'unità per nome qui sotto.</p>`:'';
   const alts=mode==='scan'?scanRes[i].alts.filter(a=>a!==cur.id):[];
   $('#mRes').innerHTML=alts.length?'<p class="note">Altre possibilità:</p>'+alts.map(id=>row(id,1)).join(''):'';
   setTimeout(()=>$('#mSearch').focus(),50)}
 function pick(id){const{mode,i}=editing;
-  if(mode==='scan'){scanRes[i].id=id;scanRes[i].unsure=false;renderScan()}
+  if(mode==='scan'){if(scanRes[i].id!==id)learn(id,scanRes[i].v);scanRes[i].id=id;scanRes[i].unsure=false;renderScan()}
+  else if(mode==='unk'){const g=unknownRes[i];learn(id,g.v);for(let k=0;k<g.n;k++)scanRes.push({id,d:0,learned:true,v:g.v,unsure:false,alts:[]});unknownRes.splice(i,1);renderScan()}
   else if(mode==='box'){const e=box.find(b=>b.id===i);if(e){const t=box.find(b=>b.id===id);if(t&&t!==e){t.n+=e.n;box=box.filter(b=>b!==e)}else e.id=id}saveBox()}
   else addToBox([id],false);
   $('#modal').classList.remove('on')}
@@ -433,7 +455,7 @@ $('#mSearch').addEventListener('input',e=>{const q=e.target.value.trim().toLower
 $('#mRes').addEventListener('click',e=>{const it=e.target.closest('.it');if(it)pick(it.dataset.id)});
 $('#mClose').onclick=()=>$('#modal').classList.remove('on');
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')$('#modal').classList.remove('on')});
-$('#mDel').onclick=()=>{const{mode,i}=editing;if(mode==='scan'){scanRes.splice(i,1);renderScan()}else{const e=box.find(b=>b.id===i);if(e&&e.n>1)e.n--;else box=box.filter(b=>b.id!==i);saveBox()}$('#modal').classList.remove('on')};
+$('#mDel').onclick=()=>{const{mode,i}=editing;if(mode==='scan'){scanRes.splice(i,1);renderScan()}else if(mode==='unk'){unknownRes.splice(i,1);renderScan()}else{const e=box.find(b=>b.id===i);if(e&&e.n>1)e.n--;else box=box.filter(b=>b.id!==i);saveBox()}$('#modal').classList.remove('on')};
 
 // ---------- eventi ----------
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));['scan','box','team'].forEach(t=>$('#tab-'+t).classList.toggle('hide',t!==b.dataset.tab))});
@@ -441,6 +463,7 @@ $('#file').addEventListener('change',e=>{handleFiles(e.target.files);e.target.va
 const dz=$('#drop');dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('hot')});dz.addEventListener('dragleave',()=>dz.classList.remove('hot'));
 dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('hot');handleFiles(e.dataTransfer.files)});
 $('#resGrid').addEventListener('click',e=>{const u=e.target.closest('.u');if(u)openEdit('scan',+u.dataset.i)});
+$('#unkGrid').addEventListener('click',e=>{const u=e.target.closest('.u');if(u)openEdit('unk',+u.dataset.u)});
 $('#boxList').addEventListener('click',e=>{const it=e.target.closest('.it');if(it)openEdit('box',it.dataset.id)});
 $('#addBox').onclick=()=>{addToBox(scanRes.map(c=>c.id),false);$('#scanMsg').textContent='Aggiunte al box.';};
 $('#setBox').onclick=()=>{addToBox(scanRes.map(c=>c.id),true);$('#scanMsg').textContent='Box sostituito con questa scansione.';};
