@@ -187,7 +187,7 @@ select,input[type=search]{min-height:44px;font:16px "Nunito Sans";background:#0e
 
 <script>
 {
-const VERSION='0.10';
+const VERSION='0.11';
 const SRC='https://bfcompanion.app';
 const TIER_DATE='29/11/2026';
 const TIERS_RAW='Trash:10017,10127,10607,10647,10677,10717,10757,10897,10917,10937,10977,10997,11037,11077,11147,710147,710157,710197,710237,810398,20017,20537,20567,20577,20637,20677,20797,20817,20827,20877,20887,20907,20927,21057,720107,720147,720187,720227,720247,820518,30017,30447,30517,30567,30627,30787,30797,30837,30847,30877,30917,30927,30957,30967,31047,730137,730217,730237,730247,730277,40117,40537,40577,40587,40767,40787,40817,40827,40857,40887,40927,40947,41027,740167,740197,740217,740227,840398,50017,50477,50737,50997,51027,51067,51107,51157,51207,51257,51267,51307,750177,750197,750237,750247,750257,750267,750287,750307,850978,990006,60017,60027,60117,60497,60527,60767,61017,61037,61057,61117,61137,61167,61197,61247,61277,760017,760187,760217,760237,760247,760257,760267,860128,860238;D:10257,10557,10737,10847,10947,11017,11067,11097,20217,20857,20947,720137,720257,820158,820178,30607,30817,30867,30907,30987,31037,830518,40017,40507,40867,40907,40937,40977,840178,50287,50917,50987,51007,51037,51137,51187,51277,750277,60177,60667,60737,61007,61027,61047,61067,61097,860158;C:11027,11047,11057,11087,11117,710247,810178,810338,810378,810528,810918,811118,20157,20327,20617,20837,20967,20987,20997,21007,21037,21047,820388,820398,30167,30897,30947,30997,31007,31067,830118,830328,830418,830538,830918,40167,40607,40877,40897,40917,40987,41017,740157,840128,840368,840378,50167,50317,50657,50757,51047,51167,51217,51327,750137,850158,850178,850368,850378,850388,60097,60257,60317,60357,61087,61147,61157,61217,61257,760277,860368,860378,860548;A:11167,810048,810148,810278,810288,810428,810438,810548,810558,810618,810628,810898,810908,810958,720167,720237,820048,820278,820358,820378,820588,820628,820658,820718,820838,820848,820898,730257,730287,830048,830148,830358,830558,830598,830628,830658,830698,830758,830808,830858,740237,840048,840148,840258,840318,840358,840548,840558,840588,840628,840658,840878,51317,51367,850018,850048,850148,850278,850288,850298,850358,850438,850548,850558,850638,850900,850908,850998,760006,860048,860108,860148,860278,860357,860438,860568,860658,860818,860838,860888,860900,860968,860978;B:710168,710217,710227,810108,810188,810318,810357,810408,810418,810508,810718,810778,810900,810928,20977,21087,21107,720157,820148,820168,820288,820298,820318,820418,820438,820508,820548,820900,830178,830188,830278,830288,830318,830378,830388,830438,830528,830588,830678,830688,830838,830900,41037,740247,840118,840278,840288,840418,840438,840508,840578,840608,840748,840788,840900,51087,51127,51147,51227,51247,51337,750167,850167,850198,850318,850328,850398,850418,850588,850788,850918,9850167,61107,61207,61287,760227,860167,860178,860258,860318,860328,860338,860418,860428,860518,860608,860678,860738;S:810518,810588,810658,810688,810708,810758,810768,810798,810808,810828,810838,810858,810888,810998,811008,811028,811038,820558,820568,820578,820668,820678,820688,820748,820758,820798,820808,820828,820868,820888,820938,820948,820958,820998,730227,830298,830408,830648,830708,830768,830788,830798,830818,830828,830868,830888,830958,830978,830998,831018,840568,840688,840708,840758,840768,840798,840808,840828,840848,840868,840888,840958,840968,840998,841028,750317,850508,850568,850628,850648,850658,850688,850708,850728,850758,850768,850798,850808,850828,850858,850888,850928,850958,850988,851018,860018,860288,860558,860578,860628,860638,860648,860688,860708,860728,860758,860788,860798,860808,860828,860868,860958,860998,861008';
@@ -198,6 +198,7 @@ const EL_IT={Fire:'Fuoco',Water:'Acqua',Earth:'Terra',Thunder:'Tuono',Light:'Luc
 // geometria della griglia, misurata su uno screenshot largo 1189 px
 const N=32,R0=9,R1=23,C0=3,C1=24;const MASK=[];for(let j=R0;j<R1;j++)for(let i=C0;i<C1;i++)MASK.push(j*N+i);
 const DIM=MASK.length*3;
+const ZOOM=1.2,ZV=1;let ZDESC=null;
 let U={},TG={},IDS=[],DESC=null,box=[],scanRes=[],unknownRes=[],boxEl='',editing=null;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -240,23 +241,27 @@ async function init(){
   else{try{[U,TG]=await Promise.all(['units','tags'].map(f=>fetch(SRC+'/data/'+f+'.json').then(r=>r.json())));await idb.set('data',{ver,U,TG})}catch(e){if(cached){U=cached.U;TG=cached.TG}else{setPrep('Non riesco a raggiungere bfcompanion.app. Controlla la connessione e ricarica.',0);return}}}
   IDS=Object.keys(U);
   const d=await idb.get('desc');
-  if(d&&d.n===IDS.length&&d.dim===DIM){IDS=d.ids;DESC=d.desc}
+  if(d&&d.n===IDS.length&&d.dim===DIM&&d.zv===ZV&&d.zdesc){IDS=d.ids;DESC=d.desc;ZDESC=d.zdesc}
   else await buildIndex();
   $('#prep').classList.add('hide');
   $('#status').textContent=`${Object.keys(U).length} unità · dati BF Companion ${ver||''} · tier del ${TIER_DATE}`;
   renderBox();renderTeam();
 }
 async function buildIndex(){
-  const ids=Object.keys(U).filter(id=>!/\(custom\)/i.test(U[id][0])),out=new Uint8Array(ids.length*DIM),ok=new Uint8Array(ids.length);let done=0,i=0;
+  const ids=Object.keys(U).filter(id=>!/\(custom\)/i.test(U[id][0])),out=new Uint8Array(ids.length*DIM),zout=new Uint8Array(ids.length*DIM),ok=new Uint8Array(ids.length);let done=0,i=0;
   const cv=new OffscreenCanvas(N,N),g=cv.getContext('2d',{willReadFrequently:true});
   async function one(k){const id=ids[k];try{const r=await fetch(thumb(id));if(!r.ok)throw 0;const bmp=await createImageBitmap(await r.blob());
     g.clearRect(0,0,N,N);g.drawImage(bmp,0,0,N,N);const a=g.getImageData(0,0,N,N).data;const o=k*DIM;
-    for(let m=0;m<MASK.length;m++){const p=MASK[m]*4;out[o+m*3]=a[p];out[o+m*3+1]=a[p+1];out[o+m*3+2]=a[p+2]}ok[k]=1}catch(e){}
+    for(let m=0;m<MASK.length;m++){const p=MASK[m]*4;out[o+m*3]=a[p];out[o+m*3+1]=a[p+1];out[o+m*3+2]=a[p+2]}
+    // versione ingrandita: alcune icone nel gioco inquadrano il disegno più da vicino (es. S'eljah)
+    const e=N*(ZOOM-1)/2;g.clearRect(0,0,N,N);g.drawImage(bmp,-e,-e,N*ZOOM,N*ZOOM);const z=g.getImageData(0,0,N,N).data;
+    for(let m=0;m<MASK.length;m++){const p=MASK[m]*4;zout[o+m*3]=z[p];zout[o+m*3+1]=z[p+1];zout[o+m*3+2]=z[p+2]}ok[k]=1}catch(e){}
     done++;if(done%40===0)setPrep(`Preparo il riconoscimento delle icone (solo la prima volta): ${done}/${ids.length}`,done/ids.length)}
   await Promise.all(Array.from({length:16},async()=>{while(i<ids.length){const k=i++;await one(k)}}));
   const keep=ids.map((id,k)=>k).filter(k=>ok[k]);
-  IDS=keep.map(k=>ids[k]);DESC=new Uint8Array(keep.length*DIM);keep.forEach((k,j)=>DESC.set(out.subarray(k*DIM,(k+1)*DIM),j*DIM));
-  await idb.set('desc',{n:Object.keys(U).length,dim:DIM,ids:IDS,desc:DESC});
+  IDS=keep.map(k=>ids[k]);DESC=new Uint8Array(keep.length*DIM);ZDESC=new Uint8Array(keep.length*DIM);
+  keep.forEach((k,j)=>{DESC.set(out.subarray(k*DIM,(k+1)*DIM),j*DIM);ZDESC.set(zout.subarray(k*DIM,(k+1)*DIM),j*DIM)});
+  await idb.set('desc',{n:Object.keys(U).length,dim:DIM,zv:ZV,ids:IDS,desc:DESC,zdesc:ZDESC});
 }
 
 // ---------- riconoscimento ----------
@@ -314,6 +319,17 @@ function learn(id,v){if(!v||!U[id])return;const q=Uint8Array.from(v,x=>Math.max(
   LEARNED=LEARNED.filter(l=>dist2(l.v,q)>8);LEARNED.push({id,v:q});if(LEARNED.length>400)LEARNED.shift();
   try{localStorage.setItem('bfc_learned',JSON.stringify(LEARNED.map(l=>({id:l.id,v:btoa(String.fromCharCode(...l.v))}))))}catch(e){}}
 function dist2(a,b){let s=0;for(let q=0;q<DIM;q++){const e=a[q]-b[q];s+=e*e}return Math.sqrt(s/DIM)}
+// elemento dal colore della cornice (striscia sinistra, banda centrale): rosso Fuoco, blu Acqua, verde Terra, giallo Tuono, grigio/bianco Luce, viola Buio
+function elemOf(P,b){let r=0,g=0,bl=0,n=0;const x0=Math.round(b.cx-b.sd*0.485),x1=Math.round(b.cx-b.sd*0.445);
+  for(let y=Math.round(b.cy-b.sd*0.25);y<b.cy+b.sd*0.25;y++)for(let x=x0;x<=x1;x++){if(x<0||y<0||x>=P.w||y>=P.h)continue;const q=(y*P.w+x)*4;r+=P.d[q];g+=P.d[q+1];bl+=P.d[q+2];n++}
+  if(!n)return '';r/=n;g/=n;bl/=n;const mx=Math.max(r,g,bl),mn=Math.min(r,g,bl),sat=mx?(mx-mn)/mx:0;if(sat<0.28)return 'Light';
+  const d=mx-mn;let h=mx===r?((g-bl)/d)%6:mx===g?(bl-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360;
+  return h<25||h>=330?'Fire':h<70?'Thunder':h<160?'Earth':h<250?'Water':'Dark'}
+// per un'icona sconosciuta: miglior candidato tra le miniature ingrandite dello stesso elemento
+function suggest(P,b,k,el){if(!ZDESC)return null;let best=null;const s=b.sd*k,u=P.w/1189;
+  for(let dy=-24;dy<=12;dy+=4){const v=samp(P,b.cx-s/2,b.cy-s/2+dy*u,s);
+    for(let t=0;t<IDS.length;t++){if(el&&U[IDS[t]][2]!==el)continue;if(U[IDS[t]][1]<7)continue;const o=t*DIM;let q=0;for(let p=0;p<DIM;p+=2){const e=v[p]-ZDESC[o+p];q+=e*e}q=Math.sqrt(q/(DIM/2));if(!best||q<best.d)best={d:q,id:IDS[t]}}}
+  return best&&best.d<56?best:null}
 function cropURL(bmp,x,y,s){try{const c=document.createElement('canvas');c.width=c.height=72;c.getContext('2d').drawImage(bmp,x,y,s,s,0,0,72,72);return c.toDataURL('image/jpeg',0.8)}catch(e){return ''}}
 async function analyze(bmp,prog){
   const P=pixels(bmp),W=P.w,u=W/1189;
@@ -342,7 +358,7 @@ async function analyze(bmp,prog){
     for(const l of LEARNED){const dl=dist2(m.v,l.v);if(dl<Math.min(d,30)){d=dl;id=l.id;learned=true}}
     if(d<36){const alt=m.ord.find(([t])=>U[IDS[t]][0]!==U[id][0]);
       cells.push({id,d,learned,v:m.v,unsure:!learned&&(d>26||(alt&&alt[1]<d*1.25)),alts:m.ord.slice(0,6).map(([t])=>IDS[t])})}
-    else unknown.push({v:m.v,img:cropURL(bmp,m.x,m.y,m.s)});
+    else{const el=elemOf(P,b);unknown.push({v:m.v,img:cropURL(bmp,m.x,m.y,m.s),el,sug:(s=>s&&s.d<0.9*m.d?s:null)(suggest(P,b,cal.k,el))})} // suggerito solo se l'ingrandimento spiega l'icona molto meglio del confronto normale
     n++;prog(0.15+0.85*n/boxes.length);await tick()}
   return {cells,unknown};
 }
@@ -381,7 +397,7 @@ function renderScan(){
   $('#resGrid').innerHTML=scanRes.map((c,i)=>`<div class="u${c.unsure?' dubbio':''}${upIds.has(c.id)?' up':''}" data-i="${i}"><img src="${thumb(c.id)}" alt="" loading="lazy">${tierBadge(c.id)}<span class="nm">${esc(name(c.id))}</span><span class="note">${stars(c.id)}${c.learned?' · imparata':''}</span></div>`).join('');
   $('#unkCard').classList.toggle('hide',!unknownRes.length);
   $('#unkTitle').textContent=`Icone non riconosciute (${unknownRes.length})`;
-  $('#unkGrid').innerHTML=unknownRes.map((c,i)=>`<div class="u unk" data-u="${i}">${c.img?`<img src="${c.img}" alt="">`:''}${c.n>1?`<span class="cnt">×${c.n}</span>`:''}<span class="nm">Tocca per scegliere</span></div>`).join('');
+  $('#unkGrid').innerHTML=unknownRes.map((c,i)=>`<div class="u unk" data-u="${i}">${c.img?`<img src="${c.img}" alt="">`:''}${c.n>1?`<span class="cnt">×${c.n}</span>`:''}<span class="nm">${c.sug?`Forse: <b>${esc(name(c.sug.id))}</b>?`:'Tocca per scegliere'}</span></div>`).join('');
 }
 function addToBox(list,replace){if(replace)box=[];for(const id of list){const e=box.find(b=>b.id===id);if(e)e.n++;else box.push({id,n:1})}saveBox()}
 
@@ -439,9 +455,9 @@ function renderTeam(){
 function openEdit(mode,i){editing={mode,i};$('#modal').classList.add('on');$('#mSearch').value='';
   const cur=mode==='scan'?scanRes[i]:mode==='box'?{id:i}:null;
   $('#mTitle').textContent=mode==='add'?'Aggiungi unità':mode==='unk'?'Che unità è?':'Correggi unità';$('#mDel').classList.toggle('hide',mode==='add');
-  $('#mCur').innerHTML=cur?row(cur.id,1):mode==='unk'&&unknownRes[i].img?`<p class="note"><img src="${unknownRes[i].img}" alt="" style="width:72px;height:72px;vertical-align:middle;margin-right:10px">Cerca l'unità per nome qui sotto.</p>`:'';
-  const alts=mode==='scan'?scanRes[i].alts.filter(a=>a!==cur.id):[];
-  $('#mRes').innerHTML=alts.length?'<p class="note">Altre possibilità:</p>'+alts.map(id=>row(id,1)).join(''):'';
+  $('#mCur').innerHTML=cur?row(cur.id,1):mode==='unk'&&unknownRes[i].img?`<p class="note"><img src="${unknownRes[i].img}" alt="" style="width:72px;height:72px;vertical-align:middle;margin-right:10px">${unknownRes[i].sug?'Se è quella suggerita toccala qui sotto, altrimenti cerca il nome.':'Cerca l\'unità per nome qui sotto.'}</p>`:'';
+  const alts=mode==='scan'?scanRes[i].alts.filter(a=>a!==cur.id):mode==='unk'&&unknownRes[i].sug?[unknownRes[i].sug.id]:[];
+  $('#mRes').innerHTML=alts.length?`<p class="note">${mode==='unk'?'Suggerita:':'Altre possibilità:'}</p>`+alts.map(id=>row(id,1)).join(''):'';
   setTimeout(()=>$('#mSearch').focus(),50)}
 function pick(id){const{mode,i}=editing;
   if(mode==='scan'){if(scanRes[i].id!==id)learn(id,scanRes[i].v);scanRes[i].id=id;scanRes[i].unsure=false;renderScan()}
